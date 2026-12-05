@@ -2,6 +2,7 @@
   "name": "ux-film-studio",
   "version": "0.4.0",
   "private": true,
+  "license": "MIT",
   "description": "Prompt builder for AI-generated automotive UX concept films (single-file HTML)",
   "scripts": {
     "start": "npx --yes serve .",
