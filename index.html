@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX Film Studio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234E93FF'/%3E%3Cstop offset='.55' stop-color='%232459E6'/%3E%3Cstop offset='1' stop-color='%236A4DF0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23b)'/%3E%3Cpath d='M48.3 21.5A19 19 0 1 0 51 32' fill='none' stroke='%23FFF' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='51' cy='32' r='3.2' fill='%23FFF'/%3E%3Cpath d='M27 22.5v19a1.6 1.6 0 0 0 2.4 1.4l16-9.5a1.6 1.6 0 0 0 0-2.8l-16-9.5A1.6 1.6 0 0 0 27 22.5z' fill='%23FFF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Design tokens — see docs/design.md */
+:root{color-scheme:dark;
+--bg:#050914;--panel:linear-gradient(180deg,rgba(24,38,74,.62),rgba(10,17,36,.66));--panel-solid:#0C1529;--inset:rgba(255,255,255,.035);--field:rgba(3,8,20,.55);
+--ink:#EAF0FF;--muted:#8E9BB8;--rule:rgba(150,180,255,.16);--rule-strong:rgba(150,180,255,.32);
+--accent:#5B9BFF;--accent-2:#8B7CFF;--accent-ink:#FFF;--accent-soft:rgba(91,155,255,.10);--btn:linear-gradient(180deg,#2F6DF2,#1E55E0);
+--chip:rgba(255,255,255,.05);--chip-on:rgba(91,155,255,.20);--code:rgba(2,6,16,.6);--warn:#FFB066;--ok:#5EE0A4;
+--glow:0 0 0 1px rgba(91,155,255,.45),0 0 22px rgba(63,125,255,.38);--shadow:0 18px 40px -18px rgba(0,0,0,.7);--hi:inset 0 1px 0 rgba(255,255,255,.07);
+--r-lg:18px;--r-md:12px;--r-sm:10px;--ease:.18s ease}
+*{box-sizing:border-box}html,body{margin:0}
+html{scrollbar-color:rgba(150,180,255,.3) transparent}
+body{background:var(--bg);color:var(--ink);font-family:"Inter","Noto Sans KR","Noto Sans JP",-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 520px at 12% -8%,rgba(47,109,242,.30),transparent 62%),radial-gradient(760px 480px at 92% 4%,rgba(139,124,255,.20),transparent 60%),radial-gradient(700px 600px at 104% 72%,rgba(255,138,76,.10),transparent 60%),radial-gradient(900px 700px at 40% 115%,rgba(30,85,224,.20),transparent 60%)}
+.top{max-width:1180px;margin:0 auto;padding:20px 20px 10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top h1{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:0;flex:1;min-width:180px}
+.top h1 small{display:block;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.top select{width:auto}
+#pname{flex:1;min-width:160px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);border:1px solid transparent;background:transparent;padding:6px 10px;border-radius:var(--r-sm)}
+#pname:hover,#pname:focus{border-color:var(--rule);background:var(--field)}
+.status{font-size:12px;color:var(--muted);white-space:nowrap}
+.steps{max-width:1180px;margin:0 auto;padding:6px 20px 10px;display:flex;gap:8px;overflow-x:auto}
+.step{border:1px solid var(--rule);background:var(--inset);border-radius:999px;padding:7px 14px 7px 8px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted);white-space:nowrap;display:flex;gap:8px;align-items:center;transition:border-color var(--ease),color var(--ease),box-shadow var(--ease),background var(--ease)}
+.step:hover{color:var(--ink);border-color:var(--rule-strong)}
+.step b{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--chip);align-items:center;justify-content:center;font-size:11px;color:var(--ink)}
+.step small{font-size:11px;color:var(--muted);background:var(--chip);border-radius:999px;padding:1px 7px}
+.step[aria-current="step"]{border-color:var(--accent);color:var(--ink);font-weight:500;background:var(--chip-on);box-shadow:var(--glow)}.step[aria-current="step"] b{background:var(--btn);color:var(--accent-ink)}
+main{max-width:1180px;margin:0 auto;padding:10px 20px 28px;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:start}
+@media(max-width:940px){main{grid-template-columns:1fr}.out{position:static}}
+section{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r-lg);padding:20px;margin-bottom:16px;box-shadow:var(--hi),var(--shadow);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+h2{font-size:16px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}.lead{color:var(--muted);font-size:13px;margin:0 0 14px;max-width:70ch}
+h3{font-size:14px;font-weight:600;margin:14px 0 8px}
+.field{margin-bottom:14px}.field:last-child{margin-bottom:0}
+label.t{display:flex;font-size:12.5px;color:var(--muted);margin-bottom:6px;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;line-height:1.2;transition:border-color var(--ease),background var(--ease),box-shadow var(--ease)}
+.chip:hover{border-color:var(--rule-strong)}
+.chip[aria-pressed="true"]{background:var(--chip-on);border-color:var(--accent);font-weight:500;box-shadow:0 0 14px rgba(63,125,255,.28)}
+.chip:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select,input[type=text],input[type=number],input[type=file],textarea{width:100%;font:inherit;padding:9px 12px;border:1px solid var(--rule);border-radius:var(--r-sm);background:var(--field);color:var(--ink);transition:border-color var(--ease),box-shadow var(--ease)}
+select:hover,input[type=text]:hover,input[type=number]:hover,textarea:hover{border-color:var(--rule-strong)}
+select:focus,input[type=text]:focus,input[type=number]:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,155,255,.18)}
+select option{background:var(--panel-solid);color:var(--ink)}
+::placeholder{color:var(--muted);opacity:.7}
+input[type=file]{font-size:13px;color:var(--muted)}
+input[type=file]::file-selector-button{font:inherit;font-size:13px;color:var(--ink);background:var(--chip);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;margin-right:10px;cursor:pointer}
+textarea{min-height:90px;resize:vertical}
+select{-webkit-appearance:none;appearance:none;padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%238EB4FF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:11px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;padding:0;background:transparent;cursor:pointer;--f:.5;--fill:linear-gradient(90deg,#2F6DF2,var(--accent) 60%,var(--accent-2))}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--fill) 0 0/calc(10px + (100% - 20px)*var(--f)) 100% no-repeat,rgba(255,255,255,.09);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;border:1px solid rgba(255,255,255,.9);background:radial-gradient(circle at 35% 30%,#FFF,#BCD3FF 70%);box-shadow:0 0 0 4px rgba(91,155,255,.22),0 0 16px rgba(91,155,255,.75),0 2px 6px rgba(0,0,0,.5);transition:box-shadow var(--ease)}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 7px rgba(91,155,255,.26),0 0 22px rgba(91,155,255,.95),0 2px 6px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.09);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--fill)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.9);background:radial-gradient(circle at 35% 30%,#FFF,#BCD3FF 70%);box-shadow:0 0 0 4px rgba(91,155,255,.22),0 0 16px rgba(91,155,255,.75),0 2px 6px rgba(0,0,0,.5)}
+input[type=range]:hover::-moz-range-thumb,input[type=range]:active::-moz-range-thumb{box-shadow:0 0 0 7px rgba(91,155,255,.26),0 0 22px rgba(91,155,255,.95),0 2px 6px rgba(0,0,0,.5)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.card{border:1px solid var(--rule);background:var(--inset);border-radius:var(--r-md);padding:10px 12px;text-align:left;font:inherit;cursor:pointer;color:var(--ink);transition:border-color var(--ease),background var(--ease),box-shadow var(--ease)}
+.card:hover{border-color:var(--rule-strong)}
+.card strong{display:block;font-size:14px;font-weight:600}.card span{font-size:12px;color:var(--muted);display:block}
+.card[aria-pressed="true"]{border-color:var(--accent);background:var(--chip-on);box-shadow:var(--glow)}
+.out{position:sticky;top:12px}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:var(--r-md);padding:12px 14px;white-space:pre-wrap;word-break:break-word;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;margin:0 0 10px;max-height:46vh;overflow:auto;color:#D5E0FA;box-shadow:inset 0 1px 12px rgba(0,0,0,.35)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--btn);color:var(--accent-ink);border:1px solid rgba(140,180,255,.45);border-radius:999px;padding:8px 16px;font:inherit;font-weight:500;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 18px -6px rgba(47,109,242,.7);transition:box-shadow var(--ease),filter var(--ease),border-color var(--ease),background var(--ease)}
+.btn:hover:not(:disabled){filter:brightness(1.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 24px rgba(63,125,255,.55)}
+.btn.ghost{background:var(--chip);color:var(--ink);border:1px solid var(--rule);box-shadow:var(--hi)}
+.btn.ghost:hover:not(:disabled){filter:none;border-color:var(--rule-strong);background:rgba(255,255,255,.09);box-shadow:var(--hi)}
+.btn.sm{padding:5px 12px;font-size:13px}.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.linkbtn{background:none;border:0;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}.note ul{padding-left:18px;margin:6px 0 0}.note li{margin-bottom:4px}
+.count{font-size:12px;color:var(--muted);font-weight:400}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(14,24,48,.92);color:var(--ink);border:1px solid var(--rule-strong);padding:9px 16px;border-radius:var(--r-md);font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;box-shadow:0 10px 30px -8px rgba(0,0,0,.7),0 0 24px rgba(63,125,255,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.toast.show{opacity:1}
+.item{border:1px solid var(--rule);background:var(--inset);border-radius:var(--r-md);padding:12px;margin-bottom:10px}
+.item .hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}.item .hd input{flex:1}
+.toggle{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;font-size:12px;background:var(--field)}
+.toggle button{border:0;background:transparent;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;color:var(--muted)}
+.toggle button[aria-pressed="true"]{background:var(--btn);color:var(--accent-ink);border-radius:999px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.score{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#2F6DF2,var(--accent) 60%,var(--accent-2));box-shadow:0 0 10px rgba(91,155,255,.6)}
+input[type=range]+.bar{display:none}/* the slider track now shows the fill itself */
+.flag{color:var(--warn);font-size:13px}.good{color:var(--ok);font-size:13px}.ok{color:var(--ok);font-size:13px}
+.total{font-size:32px;font-weight:600;letter-spacing:-.02em}
+.empty{border:1px dashed var(--rule-strong);border-radius:var(--r-md);padding:16px;text-align:center;color:var(--muted);font-size:13px}
+.home{max-width:1180px;margin:0 auto;padding:10px 20px 28px}
+.hero{background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:20px 0 8px}.hero h2{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin-bottom:8px;background:linear-gradient(180deg,#FFF,#B9CBF5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{font-size:14px}
+.safe{display:flex;width:fit-content;gap:10px;align-items:flex-start;max-width:70ch;margin:0;padding:9px 14px;font-size:13px;color:var(--ink);background:rgba(94,224,164,.07);border:1px solid rgba(94,224,164,.28);border-radius:var(--r-md)}.safe b{font-weight:400}
+.logo{width:40px;height:40px;flex:none;border-radius:12px;box-shadow:0 0 0 1px rgba(150,190,255,.35),0 8px 22px -6px rgba(47,109,242,.75),0 0 26px rgba(91,155,255,.28)}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+.proj{display:flex;gap:8px;align-items:center;border:1px solid var(--rule);background:var(--inset);border-radius:var(--r-md);padding:10px 12px;margin-bottom:8px;flex-wrap:wrap;transition:border-color var(--ease)}
+.proj:hover{border-color:var(--rule-strong)}
+.proj .pi{flex:1;min-width:140px}.proj .pi b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.proj .pi span{font-size:12px;color:var(--muted)}
+.how{margin-top:10px;padding:26px 28px 24px}
+.eyebrow{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.how h2{font-size:24px;letter-spacing:-.02em;line-height:1.3;margin:0 0 20px}
+.tl{margin-top:14px!important}
+.more{margin-top:12px;font-size:13px}.more summary{cursor:pointer;color:var(--muted);padding:6px 0;list-style-position:inside}.more summary:hover{color:var(--ink)}.more[open] summary{margin-bottom:2px}.more .howto{margin-top:6px}
+.how h3{margin:26px 0 0;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center}
+.pbox{display:flex;gap:14px;align-items:center;min-height:92px;padding:16px 18px;border:1px solid rgba(91,155,255,.45);border-radius:var(--r-md);background:linear-gradient(180deg,rgba(91,155,255,.16),rgba(91,155,255,.04)),var(--field);box-shadow:var(--hi)}
+.pbox.ai{border-color:rgba(150,120,255,.5);background:linear-gradient(180deg,rgba(150,120,255,.18),rgba(150,120,255,.04)),var(--field)}
+.pbox .logo{width:44px;height:44px}
+.aiico{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:400;color:#FFF;background:linear-gradient(135deg,#7059F0,#5638D8);box-shadow:0 0 0 1px rgba(190,175,255,.35),0 0 22px rgba(150,120,255,.4)}
+.pbox strong{display:block;font-size:16px;font-weight:600}.pbox span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.plink{display:flex;flex-direction:column;gap:10px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.plink span{display:flex;align-items:center;gap:8px}
+.plink .go{color:#BFD8FF}.plink .back{color:#CFC4FF;flex-direction:row-reverse}
+.plink span::after{content:"";flex:1;min-width:34px;height:10px;background:linear-gradient(currentColor,currentColor) left center/calc(100% - 6px) 2px no-repeat,conic-gradient(from 240deg at 100% 50%,currentColor 60deg,transparent 0) right center/8px 10px no-repeat;opacity:.85}
+.plink .back::after{transform:scaleX(-1)}
+.tl{list-style:none;margin:0;padding:0;display:flex;position:relative}
+.tl::before{content:"";position:absolute;left:8%;right:8%;top:63px;height:3px;border-radius:3px;background:linear-gradient(90deg,#2F6DF2,var(--accent) 45%,#8B7CFF 80%,#FFF);box-shadow:0 0 14px rgba(91,155,255,.75)}
+.tl li{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6px;position:relative}
+.tl em{font-style:normal;height:24px;line-height:22px;margin:14px 0 6px;padding:0 10px;font-size:11px;font-weight:500;color:var(--muted);border:1px solid var(--rule);border-radius:999px;background:var(--field);white-space:nowrap}
+.tl i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin-bottom:8px}
+.tl i::before{content:"";width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#DCEBFF,#4C8DFF 70%);box-shadow:0 0 0 4px rgba(91,155,255,.22),0 0 16px rgba(91,155,255,.9)}
+.tl b{font-size:14px;font-weight:600}.tl u{text-decoration:none;color:var(--accent);margin-right:6px}
+.tl span{font-size:12.5px;color:var(--muted);margin-top:2px}
+.tl .fin em{color:#FFF;border-color:rgba(255,255,255,.45)}
+.tl .fin i::before{width:30px;height:30px;background:radial-gradient(circle at 40% 35%,#FFF,#CFE2FF 75%);box-shadow:0 0 0 6px rgba(255,255,255,.14),0 0 26px 4px rgba(170,205,255,.85)}
+.tl .fin b{font-size:15px;color:#FFF}
+.cta{display:flex;justify-content:center;margin-top:22px}.btn.lg{padding:12px 30px;font-size:16px}
+.rev{margin:18px 0 16px;font-size:13px;color:var(--muted)}
+@media(max-width:760px){.how{padding:18px 16px}.how h2{font-size:20px}.pair{grid-template-columns:1fr}.plink{white-space:normal}.plink span::after{display:none}
+.tl{flex-direction:column;gap:12px;margin-top:14px}.tl::before{display:none}.tl li{display:grid;grid-template-columns:28px 1fr auto;column-gap:10px;align-items:center;text-align:left;padding:0}.tl i{grid-row:1/3;width:28px;height:28px;margin:0}.tl b{grid-column:2;grid-row:1}.tl span{grid-column:2;grid-row:2;margin:0}.tl em{grid-column:3;grid-row:1/3;margin:0}}
+.tool{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.howto{background:var(--accent-soft);border:1px solid rgba(91,155,255,.22);border-radius:var(--r-md);padding:10px 12px;font-size:13px;margin-top:12px}.howto ol{margin:0;padding-left:18px}.howto li{margin-bottom:2px}
+.scenes{display:flex;flex-direction:column;gap:2px;max-height:230px;overflow:auto;border:1px solid var(--rule);background:var(--field);border-radius:var(--r-md);padding:6px}
+.srow{display:flex;gap:8px;align-items:center;border:1px solid transparent;background:transparent;border-radius:var(--r-sm);padding:6px 8px;font:inherit;font-size:13px;text-align:left;cursor:pointer;color:var(--ink);width:100%}
+.srow:hover{background:var(--chip)}
+.srow b{min-width:22px;height:22px;border-radius:50%;background:var(--chip);display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.srow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow em{font-style:normal;font-size:12px;color:var(--muted)}
+.srow[aria-pressed="true"]{background:var(--chip-on);border-color:var(--accent)}.srow[aria-pressed="true"] b{background:var(--btn);color:var(--accent-ink)}
+.k1{--k:91,155,255;--kb:linear-gradient(180deg,#2F6DF2,#1E55E0)}.k2{--k:150,120,255;--kb:linear-gradient(180deg,#7059F0,#5638D8)}.k3{--k:52,205,200;--kb:linear-gradient(180deg,#0B8389,#07656F)}
+section.kx{border-color:rgba(var(--k),.46);background:linear-gradient(180deg,rgba(var(--k),.17),rgba(var(--k),0) 160px),var(--panel);box-shadow:inset 0 2px 0 rgba(var(--k),.8),var(--shadow)}
+main.stack{grid-template-columns:minmax(0,1fr)}main.stack .out{display:none}main.stack pre{max-height:34vh}
+@media(min-width:941px){main.stack #outSec{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto auto 1fr;column-gap:24px}main.stack #outSec>h2{grid-column:1/-1;margin-bottom:12px}main.stack .omain{grid-column:1;grid-row:2/5}main.stack #tool,main.stack .more{grid-column:2}main.stack .more{margin-top:0}main.stack .scores{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}main.stack .scores .field{margin-bottom:14px}}
+.guide{position:relative;width:calc(100% - 40px);max-width:1140px;margin:14px auto 24px;padding:18px 20px 16px;border:1px solid rgba(255,200,87,.55);border-radius:20px;background:radial-gradient(110% 130% at 50% -40%,rgba(255,200,87,.16),rgba(255,200,87,0) 60%),linear-gradient(180deg,rgba(52,44,36,.80),rgba(20,20,30,.86));box-shadow:inset 0 1px 0 rgba(255,236,190,.22),0 0 22px -2px rgba(255,190,70,.22),var(--shadow);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%)}
+.guide::before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#FFE3A3 50%,transparent)}
+.ghead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.ghead em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#2A1D00;background:linear-gradient(180deg,#FFD877,#F2B33D);border-radius:999px;padding:3px 10px}
+.ghead strong{font-size:18px;font-weight:600;letter-spacing:-.01em;color:#FFE9B8}
+.guide ol{list-style:none;margin:0;padding:0;display:flex;gap:8px;align-items:stretch}
+.guide li{flex:1;min-width:0;display:flex;gap:8px;align-items:center}.guide li+li::before{content:"→";color:#FFD877;font-size:18px;flex:none}
+.gstep{flex:1;min-width:0;height:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;border:1px solid rgba(var(--k),.62);border-radius:var(--r-md);background:linear-gradient(180deg,rgba(var(--k),.26),rgba(var(--k),.09)),rgba(3,8,20,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);color:var(--ink);font:inherit;font-size:14px;font-weight:500;line-height:1.35;cursor:pointer;transition:border-color var(--ease),box-shadow var(--ease),filter var(--ease)}
+.gstep:hover:not(:disabled){border-color:rgb(var(--k));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 20px rgba(var(--k),.5);filter:brightness(1.12)}.gstep:disabled{opacity:.5;cursor:default}
+.gstep .num{width:26px;height:26px;font-size:13px;margin:0;flex:none}.gstep span{flex:1;min-width:0}
+.gstep em{flex:none;font-style:normal;font-size:11px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid rgba(var(--k),.6);background:rgba(3,8,20,.35);color:#E3ECFF;white-space:nowrap}.gstep.ai em::before{content:"✦ "}
+.gnote{margin:10px 0 0;font-size:12.5px;color:#C9BFA6}
+.num{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--kb,var(--btn));color:#FFF;font-size:12px;font-weight:600;align-items:center;justify-content:center;margin-right:8px;vertical-align:1px;box-shadow:0 0 12px rgba(var(--k,63,125,255),.6)}
+.flash{animation:flash 1.1s ease-out}@keyframes flash{0%,40%{box-shadow:0 0 0 2px rgb(var(--k,91,155,255)),0 0 38px rgba(var(--k,91,155,255),.7)}}
+@media(max-width:820px){.guide ol{flex-direction:column}.guide li+li::before{display:none}}
+.foot{max-width:1180px;margin:0 auto;padding:4px 20px 36px;text-align:center;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.foot a{color:var(--accent);font-weight:500;text-decoration:none;border-bottom:1px solid rgba(91,155,255,.4);transition:border-color var(--ease),text-shadow var(--ease)}.foot a:hover{border-color:var(--accent);text-shadow:0 0 12px rgba(91,155,255,.7)}.foot a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:600px){section{padding:16px;border-radius:14px}.hero h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="UX Film Studio"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4E93FF"/><stop offset=".55" stop-color="#2459E6"/><stop offset="1" stop-color="#6A4DF0"/></linearGradient><radialGradient id="lgH" cx=".28" cy=".12" r=".9"><stop offset="0" stop-color="#FFF" stop-opacity=".5"/><stop offset=".55" stop-color="#FFF" stop-opacity="0"/></radialGradient><linearGradient id="lgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF"/><stop offset="1" stop-color="#CFE0FF"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lgB)"/><rect width="64" height="64" rx="18" fill="url(#lgH)"/><path d="M48.3 21.5A19 19 0 1 0 51 32" fill="none" stroke="#FFF" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/><circle cx="51" cy="32" r="3.2" fill="#FFF"/><path d="M27 22.5v19a1.6 1.6 0 0 0 2.4 1.4l16-9.5a1.6 1.6 0 0 0 0-2.8l-16-9.5A1.6 1.6 0 0 0 27 22.5z" fill="url(#lgP)"/></svg>
+  <button class="btn ghost sm hidden" id="homeBtn"></button>
+  <h1 id="title">UX Film Studio<small id="tagline"></small></h1>
+  <input id="pname" class="hidden" type="text" aria-label="Project name">
+  <span class="status" id="status"></span>
+  <button class="btn ghost sm hidden" id="exportP"></button>
+  <select id="lang" aria-label="Language"><option value="ko">한국어</option><option value="ja">日本語</option><option value="en">English</option></select>
+</header>
+<div class="steps hidden" id="steps"></div>
+<nav class="guide hidden" id="guide"></nav>
+<div class="home hidden" id="home"></div>
+<main id="work" class="hidden">
+  <div id="content"></div>
+  <div class="out" id="outCol">
+    <section id="outSec">
+      <h2><span id="outTitle"></span></h2>
+      <div class="tool" id="tool"></div>
+      <div class="omain">
+      <pre id="prompt"></pre>
+      <div id="negWrap" class="hidden"><label class="t" id="negLabel"></label><pre id="neg"></pre></div>
+      <div class="row"><button class="btn" id="copy"></button><button class="btn ghost" id="copyNeg"></button><span class="count" id="count" style="margin-left:auto"></span></div>
+      </div>
+      <details class="more"><summary id="moreH"></summary>
+      <div class="howto" id="howto"></div>
+      <div class="note" id="tips"></div>
+      </details>
+    </section>
+  </div>
+</main>
+<footer class="foot">Generated by <a href="https://github.com/siriz" target="_blank" rel="noopener">SIRIZ</a>, Powered by AI.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ i18n ============ */
+const L=(en,ja,ko)=>({en,ja,ko});
+const I={
+ tagline:L("Prompt builder for AI-generated automotive UX concept films","AIで作る自動車UXコンセプト映像のプロンプトビルダー","AI로 만드는 자동차 UX 컨셉 무비 프롬프트 빌더"),
+ // home
+ hHow:L("How do you want to start?","どこから始めますか？","어떻게 시작할까요?"),
+ hSafe:L("No API key needed, so nothing to leak.","APIキー不要。漏えいの心配はありません。","API 키가 필요 없어 유출 걱정이 없습니다."),
+ hLead:L("Saved automatically in this browser.","このブラウザに自動保存されます。","이 브라우저에 자동 저장됩니다."),
+ resume:L("Continue","続きから","이어서 작업"),
+ hNew:L("New project","新規プロジェクト","새 프로젝트"),
+ projName:L("Project name","プロジェクト名","프로젝트 이름"),
+ projNamePh:L("e.g. Rainy school run","例：雨の日の送迎","예: 비 오는 아침 등교"),
+ startBlank:L("Start empty","空で始める","빈 프로젝트로 시작"),
+ startSample:L("Start from the sample","サンプルから始める","예시로 시작"),
+ sampleNote:L("The example opens pre-filled so you can see the whole flow.","サンプルは入力済みで、全体の流れを確認できます。","예시는 내용이 채워져 있어 흐름을 볼 수 있습니다."),
+ hCont:L("Continue a project","続きから","기존 프로젝트"),
+ noProj:L("No saved projects yet.","保存されたプロジェクトはありません。","저장된 프로젝트가 없습니다."),
+ open:L("Open","開く","열기"),dup:L("Duplicate","複製","복제"),delP:L("Delete","削除","삭제"),
+ confirmDel:L("Delete this project? This cannot be undone.","このプロジェクトを削除しますか？元に戻せません。","이 프로젝트를 삭제할까요? 되돌릴 수 없습니다."),
+ copyOf:L("Copy of","コピー -","복사본 -"),
+ untitled:L("Untitled project","無題のプロジェクト","이름 없는 프로젝트"),
+ legacy:L("Previous project","以前のプロジェクト","이전 프로젝트"),
+ imported:L("Imported project","読み込んだプロジェクト","가져온 프로젝트"),
+ sample:L("Sample: rainy school run","サンプル：雨の日の送迎","예시: 비 오는 아침 등교"),
+ hImport:L("Import","読み込み","가져오기"),
+ impLead:L("Open or paste an exported JSON.","書き出したJSONを開くか貼り付けます。","내보낸 JSON을 열거나 붙여넣으세요."),
+ impFile:L("JSON file","JSONファイル","JSON 파일"),
+ impPastePh:L("Or paste project JSON here","またはJSONをここに貼り付け","또는 여기에 JSON 붙여넣기"),
+ impBtn:L("Import","読み込む","가져오기"),
+ badJson:L("That is not a valid project JSON.","有効なプロジェクトJSONではありません。","올바른 프로젝트 JSON이 아닙니다."),
+ howH:L("Prompts are built here. Your own AI tools do the generating.","プロンプトはここで、生成はいつものAIツールで。","프롬프트는 여기서, 생성은 쓰던 AI에서."),
+ howA:L("Builds the prompts","プロンプトを作ります","프롬프트를 만듭니다"),
+ howBT:L("Your AI tools","いつものAIツール","쓰던 AI 툴"),
+ howGo:L("Copy the prompt","プロンプトをコピー","프롬프트 복사"),howBack:L("Bring back the result","結果を持ち帰る","결과 가져오기"),
+ 
+ howAI:[L("Story AI","ストーリーAI","스토리 AI"),L("Story AI","ストーリーAI","스토리 AI"),L("Image AI","画像AI","이미지 AI"),L("Image AI","画像AI","이미지 AI"),L("Video AI","動画AI","비디오 AI")],
+ howOut:[L("Scene list","シーンリスト","씬 리스트"),L("Asset list","アセット一覧","아셋 목록"),L("Reference sheets","リファレンスシート","레퍼런스 시트"),L("Keyframe per scene","シーンごとのキーフレーム","씬별 키프레임"),L("Clip per scene","シーンごとのクリップ","씬별 클립")],
+ howEdit:L("Join the clips","クリップをつなぐ","클립 이어붙이기"),howFin:L("Finished film","完成映像","완성 영상"),howFinS:L("about 1 min","約1分","약 1분"),
+ howRev:L("6 Review: score it, then go back and refine.","6 評価：採点して、戻って磨く。","6 평가: 채점하고 돌아가 다듬기"),
+ updated:L("Updated","更新","수정"),stepN:L("Step","ステップ","단계"),
+ scenesU:L("{n} scenes","{n}シーン","씬 {n}개"),charsU:L("{n} characters","{n}人","인물 {n}명"),
+ // header / common
+ home:L("Home","ホーム","홈"),saved:L("Saved","保存済み","저장됨"),saving:L("Saving…","保存中…","저장 중…"),
+ exp:L("Export JSON","JSONを書き出す","JSON 내보내기"),exported:L("JSON downloaded","JSONを書き出しました","JSON 파일을 내려받았습니다"),
+ copied:L("Copied","コピーしました","복사했습니다"),
+ next:L("Next step","次のステップへ","다음 단계로"),prev:L("Back","戻る","이전"),
+ auto:L("Auto","おまかせ","자동"),custom:L("Custom","カスタム","직접"),
+ goStep:L("Go to step","ステップへ","단계로 이동"),
+ steps:[L("Story","ストーリー","스토리"),L("Assets","アセット","아셋"),L("Sheets","シート","시트"),L("Scenes","シーン","씬"),L("Video","ビデオ","비디오"),L("Review","評価","평가")],
+ outT:[L("Prompt for the story AI","ストーリーAI向けプロンプト","스토리 AI에 보낼 프롬프트"),L("Prompt to extract assets","アセット抽出プロンプト","아셋 추출 프롬프트"),L("Reference sheet prompt","リファレンスシート用プロンプト","레퍼런스 시트 프롬프트"),L("Scene keyframe prompt","シーンのキーフレーム用プロンプト","씬 키프레임 프롬프트"),L("Video clip prompt","動画クリップ用プロンプト","비디오 클립 프롬프트"),L("Evaluation prompt","評価用プロンプト","평가 프롬프트")],
+ sendTo:L("Send this to","送り先のAI","보낼 AI"),ansLang:L("Answer language","回答言語","답변 언어"),
+ refMode:L("Reference image","参照画像","레퍼런스 이미지"),noRef:L("None yet","なし","없음"),withRef:L("Attached","添付する","첨부"),
+ seed:L("Seed","シード","시드"),
+ copy:L("Copy prompt","プロンプトをコピー","프롬프트 복사"),copyNeg:L("Copy negative","ネガティブをコピー","네거티브 복사"),neg:L("Negative prompt","ネガティブプロンプト","네거티브 프롬프트"),
+ chars_:L("{n} characters","{n}文字","{n}자"),moreH:L("How to send · tips","送り方・ヒント","보내는 방법 · 팁"),startCta:L("Get started","はじめる","시작하기"),seeHow:L("How it works","しくみを見る","작동 방식 보기"),tipsH:L("Tips for this tool","このツールのコツ","이 툴 사용 팁"),
+ howLLM:L(["Copy the prompt","Paste it into the AI above and wait for the reply","Paste the reply into the box below and press the button"],["プロンプトをコピー","上のAIに貼り付けて返答を待つ","返答を下の欄に貼り付けてボタンを押す"],["프롬프트 복사","위에서 고른 AI에 붙여넣고 답변 받기","답변을 아래 칸에 붙여넣고 버튼 누르기"]),
+ howImg:L(["Copy the prompt","Paste it into the image AI; attach reference images if you have them","Save the image you like and reuse it as a reference"],["プロンプトをコピー","画像AIに貼り付け。参照画像があれば添付","気に入った画像を保存し、参照として再利用"],["프롬프트 복사","이미지 AI에 붙여넣기. 레퍼런스가 있으면 함께 첨부","마음에 드는 이미지를 저장하고 레퍼런스로 재사용"]),
+ howVid:L(["Upload the scene's keyframe image","Paste the prompt and generate","Save the clip; join clips with the assembly note"],["シーンのキーフレームをアップロード","プロンプトを貼り付けて生成","クリップを保存し、編集メモに沿ってつなぐ"],["씬 키프레임 이미지 업로드","프롬프트 붙여넣고 생성","클립 저장 후 편집 메모대로 이어붙이기"]),
+ howEval:L(["Attach one frame per scene","Paste the prompt","Enter the scores below"],["シーンごとに1フレーム添付","プロンプトを貼り付け","点数を下に入力"],["씬마다 프레임 한 장 첨부","프롬프트 붙여넣기","점수를 아래에 입력"]),
+ ollamaTip:L("Ollama: run `ollama run gemma4:12b` in a terminal, paste the prompt, then paste the reply back here.","Ollama：ターミナルで `ollama run gemma4:12b` を実行し、プロンプトを貼り付け、返答をここに戻します。","Ollama: 터미널에서 `ollama run gemma4:12b` 실행 → 프롬프트 붙여넣기 → 답변을 여기로 복사."),
+ // step 1 story
+ s1h:L("Brief","ブリーフ","브리프"),
+ s1lead:L("A paragraph or two, in any language.","1〜2段落、言語は自由です。","한두 문단이면 충분합니다. 언어는 자유."),
+ draft:L("Scenario draft","シナリオ下書き","시나리오 초안"),
+ draftPh:L("e.g. A mother drops her child at school on a rainy morning. The car notices she is tense and quietly takes over the small decisions…","例：雨の朝、母親が子どもを学校へ送る。クルマは彼女の緊張に気づき、細かな判断を静かに引き受ける…","예: 비 오는 아침, 엄마가 아이를 학교에 데려다준다. 차는 그녀의 긴장을 알아채고 작은 결정들을 조용히 대신한다…"),
+ otype:L("Film type","映像タイプ","영상 타입"),dur:L("Duration","尺","길이"),aud:L("Audience","想定視聴者","시청 대상"),ux:L("UX message to land","伝えたいUXメッセージ","전달할 UX 메시지"),
+ uxPh:L("e.g. The car anticipates you, without demanding attention","例：クルマは注意を奪わずに先回りする","예: 차가 주의를 빼앗지 않고 먼저 알아준다"),
+ s1bh:L("Paste the AI's reply","AIの返答を貼り付け","AI 답변 붙여넣기"),
+ s1blead:L("Paste the scene list the AI returned.","AIが返したシーンリストを貼り付けます。","AI가 답한 씬 리스트를 붙여넣으세요."),
+ parse:L("Read scenes","シーンを読み取る","씬 읽어오기"),
+ parsed:L("{n} scenes read","{n}シーンを読み取りました","씬 {n}개를 읽었습니다"),
+ parsedNone:L("No scenes found. Each scene must start with “Scene N”.","シーンが見つかりません。各シーンは「Scene N」で始めてください。","씬을 찾지 못했습니다. 각 씬은 'Scene N'으로 시작해야 합니다."),
+ replaceScenes:L("Replace the existing {n} scenes with the pasted ones?","既存の{n}シーンを貼り付けた内容で置き換えますか？","기존 씬 {n}개를 붙여넣은 내용으로 바꿀까요?"),
+ scenesReady:L("{n} scenes ready. Edit them in step 4.","{n}シーンが準備できました。ステップ4で編集できます。","씬 {n}개 준비됨. 4단계에서 수정할 수 있습니다."),
+ skipStory:L("No AI at hand? Add scenes by hand in step 4.","AIを使わない場合はステップ4で手動追加。","AI 없이 진행하려면 4단계에서 씬을 직접 추가하세요."),
+ // step 2 assets
+ s2h:L("Extract assets with an AI","AIでアセットを抽出","AI로 아셋 추출하기"),
+ s2lead:L("Paste the AI's reply and press Register.","AIの返答を貼り付けて「登録」。","AI 답변을 붙여넣고 등록을 누르세요."),
+ register:L("Register assets","アセットを登録","아셋 등록"),
+ registered:L("Registered — people {c}, vehicle {v}, places {l}, screens {h}, props {p}","登録 — 人物{c}・車両{v}・場所{l}・画面{h}・小道具{p}","등록됨 — 인물 {c}, 차량 {v}, 장소 {l}, 화면 {h}, 소품 {p}"),
+ registeredNone:L("Nothing recognised. Lines must start with CHARACTER:, VEHICLE:, LOCATION:, HMI: or PROP:.","認識できません。各行は CHARACTER:／VEHICLE:／LOCATION:／HMI:／PROP: で始めてください。","인식된 줄이 없습니다. 각 줄은 CHARACTER:, VEHICLE:, LOCATION:, HMI:, PROP: 로 시작해야 합니다."),
+ skipAssets:L("Or skip the AI and fill in the sections below by hand.","AIを使わず下の項目を直接入力しても構いません。","AI 없이 아래 항목을 직접 채워도 됩니다."),
+ chars:L("Characters","登場人物","등장인물"),
+ charsLead:L("Auto picks hair, outfit and build for you.","「自動」は髪・服・体型を決めてくれます。","자동은 헤어·의상·체형을 알아서 정합니다."),
+ addChar:L("Add character","人物を追加","인물 추가"),name:L("Name","名前","이름"),role:L("Role","役割","역할"),
+ age:L("Age","年齢","나이"),nat:L("Nationality / background","国籍・背景","국적·배경"),gender:L("Presentation","性別表現","성별 표현"),
+ hair:L("Hair","髪型","헤어"),outfit:L("Outfit","服装","의상"),build:L("Build","体型","체형"),extra:L("Extra details","補足","추가 묘사"),
+ noChars:L("No characters yet.","人物はまだありません。","아직 인물이 없습니다."),
+ vehicle:L("Vehicle","車両","차량"),seg:L("Segment","セグメント","세그먼트"),color:L("Exterior color","外装色","외장 색"),intr:L("Interior","インテリア","인테리어"),feat:L("Design cues","デザイン要素","디자인 특징"),
+ locs:L("Locations","場所","장소"),addLoc:L("Add location","場所を追加","장소 추가"),locPh:L("e.g. quiet residential street in a Tokyo suburb","例：東京郊外の静かな住宅街","예: 도쿄 근교의 조용한 주택가"),time:L("Time of day","時間帯","시간대"),weather:L("Weather","天候","날씨"),
+ noLocs:L("No locations yet.","場所はまだありません。","아직 장소가 없습니다."),
+ hmi:L("HMI screens","HMI画面","HMI 화면"),
+ hmiLead:L("Screens that appear in the film.","映像に登場する画面。","영상에 나오는 화면."),
+ hmiStates:L("Screen states (comma separated)","画面ステート（カンマ区切り）","화면 상태 (쉼표로 구분)"),disp:L("Display","ディスプレイ","디스플레이"),theme:L("Theme","テーマ","테마"),accent:L("Accent color","アクセント色","액센트 색"),
+ props:L("Props","小道具","소품"),propsLead:L("Comma-separated.","カンマ区切り。","쉼표로 구분."),
+ del:L("Remove","削除","삭제"),
+ confirmDelChar:L("Remove this character? Scenes that use them will be updated.","この人物を削除しますか？使用中のシーンも更新されます。","이 인물을 삭제할까요? 사용 중인 씬도 함께 갱신됩니다."),
+ confirmDelLoc:L("Remove this location?","この場所を削除しますか？","이 장소를 삭제할까요?"),
+ // step 3 sheets
+ s3h:L("Global look","全体の見た目","전체 룩"),
+ s3lead:L("Applies to every image and video prompt.","すべての画像・動画プロンプトに入ります。","모든 이미지·비디오 프롬프트에 들어갑니다."),
+ mood:L("Mood","ムード","무드"),light:L("Lighting","照明","조명"),palette:L("Palette","パレット","팔레트"),texture:L("Lens & texture","レンズ・質感","렌즈·질감"),aspect:L("Aspect ratio","アスペクト比","비율"),
+ s3bh:L("Reference sheets","リファレンスシート","레퍼런스 시트"),
+ s3blead:L("Look sheet first, then one per asset. Attach a good result as reference.","まずルックシート、次にアセットごと。良い結果は参照として添付。","룩 시트 먼저, 그다음 아셋별로. 잘 나온 이미지는 레퍼런스로 첨부하세요."),
+ asset:L("Asset","アセット","아셋"),which:L("Which one","どれ","어느 것"),sheetKind:L("Sheet layout","シート構成","시트 구성"),
+ needChar:L("No characters yet. Add them in step 2.","人物がありません。ステップ2で追加。","인물이 없습니다. 2단계에서 추가하세요."),
+ needLoc:L("No locations yet. Add them in step 2.","場所がありません。ステップ2で追加。","장소가 없습니다. 2단계에서 추가하세요."),
+ // step 4 scenes
+ s4h:L("Scene keyframes","シーンのキーフレーム","씬 키프레임"),
+ s4lead:L("One still image per scene.","シーンごとに静止画を1枚。","씬마다 정지 이미지 한 장."),
+ sceneList:L("Scenes","シーン一覧","씬 목록"),addScene:L("Add scene","シーンを追加","씬 추가"),
+ sceneDesc:L("What happens","何が起きる","무슨 일이 일어나는지"),who:L("Characters in shot","写る人物","등장 인물"),where:L("Location","場所","장소"),
+ shot:L("Shot size","ショットサイズ","샷 사이즈"),cam:L("Camera","カメラ","카메라"),hmiState:L("HMI on screen","画面のHMI","화면 속 HMI"),hmiCustom:L("HMI (custom)","HMI（自由入力）","HMI (직접 입력)"),hmiCustomPh:L("Or type your own screen state","または自由に入力","또는 화면 상태를 직접 입력"),
+ emotion:L("Emotion","感情","감정"),secs:L("Seconds","秒","초"),copyLine:L("Copy / voice-over","コピー・ナレーション","카피·내레이션"),
+ showCar:L("Vehicle in shot","車両を写す","차량 보이기"),shown:L("Shown","写す","보임"),hiddenL:L("Hidden","写さない","숨김"),
+ noScenes:L("No scenes yet.","シーンがありません。","아직 씬이 없습니다."),
+ noScenesHint:L("Paste the story AI's reply in step 1, or add scenes by hand.","ステップ1で貼り付けるか、手動で追加。","1단계에서 스토리를 붙여넣거나 직접 추가하세요."),
+ up:L("Move up","上へ","위로"),down:L("Move down","下へ","아래로"),
+ confirmDelScene:L("Remove this scene?","このシーンを削除しますか？","이 씬을 삭제할까요?"),
+ // step 5 video
+ s5h:L("Turn scenes into video","シーンを動画に","씬을 비디오로"),
+ s5lead:L("One clip per scene, starting from its keyframe.","シーンごとに、キーフレームから始まるクリップを1本。","씬마다 키프레임에서 시작하는 클립 하나."),
+ mode6:L("Output","出力","출력"),perScene:L("One scene","1シーン","씬 하나"),allScenes:L("All scenes + assembly note","全シーン＋編集メモ","전체 씬 + 편집 메모"),
+ motion:L("Motion","動き","움직임"),trans:L("Transition to next","次への繋ぎ","다음 씬 연결"),
+ totalDur:L("Total {t}s of the {d}s target","合計 {t}秒／目標 {d}秒","총 {t}초 / 목표 {d}초"),
+ // step 6 review
+ guideH:L("Order for this step","このステップの進め方","이 단계 진행 순서"),tagForm:L("You fill in","入力","직접 입력"),tagAI:L("Send to AI","AIに送る","AI에 보내기"),fixH:L("Check what to fix","直す箇所を確認","고칠 곳 확인"),
+ s6h:L("Review the result","結果を評価","결과 평가"),
+ s6lead:L("Anything under 3 links to the step that fixes it.","3未満は直せるステップへのリンクが出ます。","3점 미만은 고칠 단계로 가는 링크가 붙습니다."),
+ total:L("Overall","総合","종합"),goto:L("Fix in","修正する","수정하려면"),
+ crit:[L("Character consistency","人物の一貫性","인물 일관성"),L("Vehicle & interior consistency","車両・内装の一貫性","차량·인테리어 일관성"),L("HMI legibility & accuracy","HMIの視認性・正確さ","HMI 가독성·정확성"),L("Story clarity","ストーリーの明快さ","스토리 명확성"),L("UX message lands","UXメッセージの伝達","UX 메시지 전달"),L("Pacing & rhythm","テンポ","페이싱"),L("Emotional impact","感情的インパクト","감정적 임팩트"),L("Technical quality (artifacts, motion)","技術品質（破綻・動き）","기술 품질(왜곡·움직임)")],
+ allGood:L("All criteria at 3 or above.","すべて3以上です。","모든 항목이 3점 이상입니다."),
+ notes:L("Notes for the next round","次回へのメモ","다음 라운드 메모"),notesPh:L("What to change next time…","次に変えること…","다음에 바꿀 것…"),
+};
+let LANG="ko";const t=k=>{const v=I[k];return Array.isArray(v)?v.map(x=>x[LANG]):(v?v[LANG]:k)};const lb=o=>o.label?o.label[LANG]:o[LANG];
+const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+
+/* ============ Options ============ */
+const O=(v,en,ja,ko)=>({v,label:L(en,ja,ko)});
+const OUT_TYPES=[
+ O("emotional","Emotional, open ending","エモーショナル・オープンエンド","감성적·열린 결말"),
+ O("explainer","Step-by-step explainer","機能を順に説明","단계별 상세 설명"),
+ O("dayinlife","Day-in-the-life vignette","一日を追う短編","하루를 따라가는 단편"),
+ O("problem","Problem → solution","課題→解決","문제 → 해결"),
+ O("montage","Feature montage","機能モンタージュ","기능 몽타주"),
+ O("beforeafter","Before / after contrast","ビフォー／アフター","비포/애프터 대비")];
+const OUT_DESC={
+ emotional:"Advertising-copy tone. Show one human moment, let the technology stay in the background, end on an open image that invites the viewer to imagine what happens next. Little or no voice-over; one line of copy at most.",
+ explainer:"Clear and sequential. Each scene introduces one feature or interaction, shows the trigger, the system response and the user's reaction. Calm voice-over or on-screen captions explain what is happening.",
+ dayinlife:"Follow one person through a realistic slice of their day. Features appear only when the story naturally needs them. Warm, observational, lightly narrated or silent.",
+ problem:"Open with a relatable friction, escalate it briefly, then show how the experience dissolves it. End on the relief. Voice-over optional.",
+ montage:"Fast rhythmic cuts of key moments and screens, driven by music. Minimal narrative, strong visual consistency, a tagline at the end.",
+ beforeafter:"Alternate the same situation without and with the experience. Keep framing identical so the difference reads instantly. Short captions."};
+const OUT_SHORT={
+ emotional:L("One human moment, tech in the background, ends open","人の一瞬を描き、技術は背景に。余韻で終える","사람의 한순간, 기술은 배경에. 여운으로 끝"),
+ explainer:L("One feature per scene, calm narration","1シーン1機能、落ち着いたナレーション","씬마다 기능 하나, 차분한 설명"),
+ dayinlife:L("Follow one person; features appear naturally","一人の一日を追い、機能は自然に登場","한 사람의 하루, 기능은 자연스럽게"),
+ problem:L("Show the friction, then how it dissolves","不便を見せ、解消される様子へ","불편을 보여주고 해소되는 과정"),
+ montage:L("Fast rhythmic cuts driven by music","音楽主導のテンポの良いカット","음악 중심의 빠른 컷"),
+ beforeafter:L("Same situation without and with, identical framing","同じ状況を有無で対比、同一構図","같은 상황을 있고 없고로 대비")};
+const DUR=[O("30","30 s","30秒","30초"),O("60","60 s","60秒","60초"),O("90","90 s","90秒","90초"),O("120","2 min","2分","2분")];
+const AUD=[O("exec","Executives / decision makers","経営層","경영진·의사결정자"),O("team","Internal design & engineering","社内デザイン・開発","사내 디자인·개발"),O("public","General public","一般","일반 대중"),O("dealer","Sales / dealers","販売・ディーラー","영업·딜러")];
+const LLMS=[
+ {v:"gemma",name:"Ollama · Gemma 4 12B",desc:L("Local, private","ローカル・非公開","로컬·비공개"),tips:L(["Runs offline; paste the whole prompt at once","Ask it to keep the template exactly","Vision variants can review frames in step 6"],["オフラインで動作。プロンプトは一度に貼り付け","テンプレートを厳守させる","画像対応版はステップ6で使える"],["오프라인 실행. 프롬프트는 한 번에 붙여넣기","템플릿을 그대로 지키라고 요청","비전 지원 버전은 6단계 평가에도 사용"])},
+ {v:"copilot",name:"Microsoft Copilot",desc:L("Company-approved chat","社内承認済み","회사 승인 채팅"),tips:L(["Works in the browser and Teams","Long replies may be cut; ask to continue","Mind data-handling rules for confidential drafts"],["ブラウザとTeamsで利用可","長い返答は途中で切れるので続きを要求","機密の下書きは社内ルールに注意"],["브라우저·Teams에서 사용","긴 답변은 잘릴 수 있으니 이어서 요청","기밀 초안은 사내 규정 확인"])},
+ {v:"chatgpt",name:"ChatGPT",desc:L("Strong story structure","構成に強い","구성에 강함"),tips:L(["Ask for two alternatives if the first is flat","Follow up scene by scene"],["平板なら代案を2つ要求","シーンごとに追い質問"],["밋밋하면 대안 2개 요청","씬별로 후속 질문"])},
+ {v:"claude",name:"Claude",desc:L("Nuanced tone","トーンの繊細さ","톤 뉘앙스"),tips:L(["Good at restrained, emotional copy","Paste the brief and ask for critique too"],["抑制の効いたコピーが得意","ブリーフを貼って批評も依頼"],["절제된 감성 카피에 강함","브리프를 주고 비평도 요청"])},
+ {v:"gemini",name:"Gemini",desc:L("Long context","長文コンテキスト","긴 맥락"),tips:L(["Can take the whole project JSON as context"],["プロジェクトJSON全体を渡せる"],["프로젝트 JSON 전체를 맥락으로 전달 가능"])}];
+const ANS_LANG=[O("en","English","英語","영어"),O("ja","Japanese","日本語","일본어"),O("ko","Korean","韓国語","한국어")];
+const ROLES=[O("driver","Driver","運転者","운전자"),O("passenger","Passenger","同乗者","동승자"),O("child","Child","子ども","아이"),O("parent","Parent","親","부모"),O("friend","Friend","友人","친구"),O("colleague","Colleague","同僚","동료"),O("senior","Elderly family","高齢の家族","고령 가족")];
+const NATS=[O("japanese","Japanese","日本","일본"),O("korean","Korean","韓国","한국"),O("chinese","Chinese","中国","중국"),O("seasian","Southeast Asian","東南アジア","동남아시아"),O("indian","South Asian","南アジア","남아시아"),O("neuro","Northern European","北欧","북유럽"),O("seuro","Southern European","南欧","남유럽"),O("usa","American","アメリカ","미국"),O("latam","Latin American","中南米","중남미"),O("mena","Middle Eastern","中東","중동"),O("african","African","アフリカ","아프리카"),O("mixed","Unspecified / mixed","指定なし","지정 없음")];
+const NAT_TXT={japanese:"Japanese",korean:"Korean",chinese:"Chinese",seasian:"Southeast Asian",indian:"South Asian",neuro:"Northern European",seuro:"Southern European",usa:"American",latam:"Latin American",mena:"Middle Eastern",african:"African",mixed:""};
+const GEN=[O("woman","Woman","女性","여성"),O("man","Man","男性","남성"),O("nb","Non-binary","ノンバイナリー","논바이너리")];
+const BUILDS=[O("slim","slim","細身","마른"),O("average","average","標準","보통"),O("athletic","athletic","引き締まった","탄탄한"),O("heavyset","heavyset","がっしり","다부진")];
+const SEGS=[O("mid-size electric SUV","Mid-size electric SUV","中型電気SUV","중형 전기 SUV"),O("compact hatchback","Compact hatchback","コンパクトハッチ","소형 해치백"),O("executive sedan","Executive sedan","上級セダン","세단"),O("minivan","Minivan","ミニバン","미니밴"),O("small kei car","Kei car","軽自動車","경차"),O("pickup truck","Pickup","ピックアップ","픽업")];
+const COLORS=[O("satin pearl-white","Pearl white","パールホワイト","펄화이트"),O("metallic dark grey","Dark grey","ダークグレー","다크그레이"),O("deep navy","Navy","ネイビー","네이비"),O("matte sage green","Sage green","セージグリーン","세이지그린"),O("bright red","Red","レッド","레드"),O("champagne silver","Silver","シルバー","실버")];
+const INTRS=[O("light beige and dark grey, wide curved display across the dashboard, physical dial on the center console","Beige & grey, curved display","ベージュ×グレー、曲面ディスプレイ","베이지·그레이, 커브드 디스플레이"),O("all black with wood trim, two separate screens","Black & wood, dual screens","ブラック×ウッド、2画面","블랙+우드, 듀얼 스크린"),O("light grey fabric, single large center tablet display","Light grey, center tablet","ライトグレー、センタータブレット","라이트그레이, 센터 태블릿")];
+const FEATS=[O("slim horizontal LED light bar","LED light bar","LEDライトバー","슬림 LED 바"),O("flush door handles","Flush handles","フラッシュハンドル","플러시 핸들"),O("panoramic glass roof","Glass roof","ガラスルーフ","파노라마 루프"),O("no visible brand logo","No logo","ロゴなし","로고 없음"),O("aero wheels","Aero wheels","エアロホイール","에어로 휠")];
+const TIMES=[O("early morning","Early morning","早朝","이른 아침"),O("mid-morning","Morning","午前","오전"),O("midday","Midday","昼","정오"),O("late afternoon","Late afternoon","夕方前","늦은 오후"),O("dusk","Dusk","夕暮れ","해질녘"),O("night","Night","夜","밤")];
+const WEATHERS=[O("overcast","Overcast","曇り","흐림"),O("clear","Clear","晴れ","맑음"),O("light rain, wet asphalt","Light rain","小雨","가랑비"),O("after rain","After rain","雨上がり","비 갠 뒤"),O("snow","Snow","雪","눈")];
+const DISPS=[O("ultrawide curved display, 3:1 aspect","Ultrawide 3:1","ウルトラワイド3:1","울트라와이드 3:1"),O("portrait center display, 9:16","Portrait center","縦型センター","세로형 센터"),O("landscape center display, 16:10","Landscape center","横型センター","가로형 센터"),O("instrument cluster, 12.3 inch","Cluster 12.3\"","クラスター12.3","클러스터 12.3")];
+const THEMES=[O("dark charcoal background","Dark","ダーク","다크"),O("light warm-grey background","Light","ライト","라이트")];
+const ACCENTS=[O("mint-green","Mint","ミント","민트"),O("amber","Amber","アンバー","앰버"),O("ice-blue","Ice blue","アイスブルー","아이스블루"),O("coral","Coral","コーラル","코랄")];
+const HMI_STATES=[O("none","No screen visible","画面なし","화면 없음"),O("idle home","Idle home","ホーム","홈"),O("navigation with route","Navigation","ナビ","내비"),O("incoming notification","Notification","通知","알림"),O("charging status","Charging","充電","충전"),O("voice assistant listening","Voice assistant","音声アシスタント","음성 비서"),O("arrival summary","Arrival summary","到着サマリー","도착 요약"),O("adaptive suggestion card","Proactive suggestion","先回り提案","선제 제안 카드")];
+const MOODS=[O("cinematic product film","Cinematic product film","シネマティック","시네마틱 제품 필름"),O("clean documentary realism","Documentary realism","ドキュメンタリー","다큐 리얼리즘"),O("warm lifestyle editorial","Lifestyle editorial","ライフスタイル","라이프스타일 에디토리얼"),O("minimal concept visualization","Minimal concept","ミニマル","미니멀 컨셉")];
+const LIGHTS=[O("soft overcast daylight","Soft daylight","柔らかい自然光","부드러운 자연광"),O("golden hour side light","Golden hour","ゴールデンアワー","골든아워"),O("studio softbox lighting","Studio","スタジオ","스튜디오"),O("cool night city lights","Night city","夜の街灯","야간 도시"),O("neutral even lighting","Even neutral","均一","균일 조명")];
+const PALS=[O("muted teal and warm grey","Teal & warm grey","ティール×ウォームグレー","티일·웜그레이"),O("monochrome with mint accent","Mono + mint","モノ＋ミント","모노+민트"),O("warm beige and charcoal","Beige & charcoal","ベージュ×チャコール","베이지·차콜"),O("cool silver and navy","Silver & navy","シルバー×ネイビー","실버·네이비")];
+const TEXS=[O("35mm lens","35mm","35mm","35mm"),O("50mm lens","50mm","50mm","50mm"),O("shallow depth of field","Shallow DOF","浅い被写界深度","얕은 심도"),O("subtle film grain","Film grain","フィルムグレイン","필름 그레인"),O("photorealistic","Photoreal","フォトリアル","포토리얼"),O("clean 3D render","3D render","3Dレンダー","3D 렌더")];
+const ASPS=[O("16:9","16:9","16:9","16:9"),O("21:9","21:9","21:9","21:9"),O("9:16","9:16","9:16","9:16"),O("1:1","1:1","1:1","1:1")];
+const SHOTS=[O("wide establishing shot","Wide","ワイド","와이드"),O("medium shot","Medium","ミディアム","미디엄"),O("close-up","Close-up","クローズアップ","클로즈업"),O("over-the-shoulder shot toward the dashboard","Over shoulder to dash","肩越しにダッシュ","숄더 오버, 대시보드"),O("interior POV from the driver seat","Driver POV","運転席POV","운전석 POV"),O("low-angle exterior of the car","Low angle exterior","ロー外観","로우앵글 외관"),O("insert shot of the screen","Screen insert","画面インサート","화면 인서트")];
+const CAMS=[O("static camera","Static","固定","고정"),O("slow push-in","Slow push-in","ゆっくり寄り","천천히 푸시인"),O("slow lateral dolly","Lateral dolly","横ドリー","측면 돌리"),O("handheld, gentle sway","Handheld","手持ち","핸드헬드"),O("orbit around the car","Orbit","オービット","오빗"),O("rack focus from face to screen","Rack focus","フォーカス送り","랙 포커스")];
+const EMOS=[O("calm","calm","穏やか","차분"),O("slightly anxious","anxious","少し不安","약간 불안"),O("focused","focused","集中","집중"),O("relieved","relieved","安堵","안도"),O("delighted","delighted","喜び","기쁨"),O("curious","curious","興味","호기심")];
+const MOTIONS=[O("subtle","Subtle, mostly still","控えめ","미세한 움직임"),O("natural","Natural everyday motion","自然","자연스러운 움직임"),O("dynamic","Dynamic, car moving","ダイナミック","역동적, 주행")];
+const TRANS=[O("cut","Straight cut","カット","컷"),O("match","Match cut on the screen","画面でマッチカット","화면 매치컷"),O("dissolve","Soft dissolve","ディゾルブ","디졸브"),O("whip","Whip pan","ホイップパン","휩팬")];
+
+/* ============ Generation-AI adapters ============ */
+const IMG_AIS={
+ vizcom:{name:"Vizcom",desc:L("Vehicle & interior renders","車両・内装レンダー","차량·인테리어 렌더"),syntax:"tags",neg:false,ref:"Use the uploaded sketch or render as the structure reference and keep its proportions exactly.",tips:L(["Best for vehicle and interior sheets","Upload a line sketch or 3D screenshot as structure"],["車両・内装シート向き","線画や3Dスクショを構造として使用"],["차량·인테리어 시트에 최적","선화나 3D 스크린샷을 구조로 업로드"])},
+ copilot:{name:"Copilot Designer",desc:L("Company-approved","社内承認済み","회사 승인"),syntax:"natural",neg:false,ref:"Match the person in the attached image exactly: same face, hairstyle and outfit.",tips:L(["Sentence form works best","Weak at readable text; keep UI text as bars"],["文章形式が有効","文字は苦手なのでバーで代替"],["문장형이 잘 통함","글자에 약하니 UI 글자는 바로 대체"])},
+ chatgpt:{name:"ChatGPT (GPT Image)",desc:L("Follows layout instructions","レイアウト指示に忠実","레이아웃 지시에 충실"),syntax:"natural",neg:false,ref:"Use the attached image as the identity reference. Keep the exact same face, hair, outfit and vehicle; only change what this prompt asks for.",tips:L(["Follows grid/layout instructions well","Iterate inside the same conversation"],["グリッド指示に忠実","同じ会話内で修正"],["그리드 지시를 잘 따름","같은 대화 안에서 수정"])},
+ flux:{name:"Flux (Kontext)",desc:L("Identity-preserving edits","同一性を保った編集","인물 유지 편집"),syntax:"natural",neg:false,ref:"Preserve the identity from the reference image exactly while changing pose and framing as described.",tips:L(["Describe what you want instead of negatives","Lock the seed across sheets"],["ネガティブより肯定的に記述","シード固定"],["네거티브 대신 원하는 것을 서술","시드 고정"])},
+ firefly:{name:"Adobe Firefly",desc:L("Short prompts, commercially safe","短文・商用安全","짧은 프롬프트, 상업 안전"),syntax:"short",neg:false,ref:"Structure reference: attached image, strength high.",tips:L(["Keep it short; extra words get ignored","Use Style reference with the look sheet"],["短く。長いと無視される","スタイル参照にルックシートを使用"],["짧게. 길면 뒤가 무시됨","스타일 레퍼런스에 룩 시트 사용"])},
+ nano:{name:"Nano Banana (Gemini)",desc:L("Best multi-image consistency","複数画像の一貫性","다중 이미지 일관성 최강"),syntax:"natural",neg:false,ref:"Use the attached image(s) as the single source of truth for this character and vehicle. Do not reinterpret their appearance.",tips:L(["Strongest at multi-image consistency","Attach character + vehicle refs together"],["複数画像の一貫性に最も強い","人物と車両の参照を同時添付"],["다중 이미지 일관성이 가장 강함","인물+차량 레퍼런스를 함께 첨부"])},
+ midjourney:{name:"Midjourney",desc:L("Highest image quality","画質が高い","이미지 퀄리티"),syntax:"tags",neg:true,ref:"--cref [reference URL] --cw 100",tips:L(["--cref for character, --sref for the look sheet","Record --seed and reuse it"],["--cref で人物、--sref でルック","--seed を記録して再利用"],["--cref로 인물, --sref로 룩","--seed 기록 후 재사용"])},
+ ideogram:{name:"Ideogram",desc:L("Readable on-screen text","文字が読める","화면 글자 가독성"),syntax:"natural",neg:true,ref:"Character reference: attached image, keep identity.",tips:L(["First choice when HMI text must be readable","Turn Magic Prompt off"],["HMIの文字が必要なら第一候補","Magic Promptはオフ"],["HMI 글자가 필요하면 1순위","Magic Prompt 끄기"])},
+ sdxl:{name:"Stable Diffusion",desc:L("Full control, local","細かく制御・ローカル","세밀 제어·로컬"),syntax:"tags",neg:true,ref:"IP-Adapter face reference from the attached image, weight 0.8; ControlNet OpenPose for the turnaround.",tips:L(["(word:1.2) to weight key traits","ControlNet for pose, IP-Adapter for face"],["(word:1.2) で重み付け","ControlNetでポーズ、IP-Adapterで顔"],["(word:1.2) 가중치","ControlNet 포즈, IP-Adapter 얼굴"])}};
+const VID_AIS={
+ vizcom:{name:"Vizcom Video",desc:L("Vehicle turns & reveals","車両のターン・リビール","차량 턴·리빌"),syntax:"tags",neg:false,tips:L(["Upload the keyframe render, then describe only the camera move","Best for exterior/interior vehicle turns and reveals","Keep it to one motion per clip"],["キーフレームを上げてカメラの動きだけ記述","車両の外観・内装リビール向き","1クリップ1モーション"],["키프레임 렌더 업로드 후 카메라 움직임만 서술","차량 외관·인테리어 리빌에 적합","클립당 움직임 하나"])},
+ copilot:{name:"Copilot",desc:L("Company-approved","社内承認済み","회사 승인"),syntax:"natural",neg:false,tips:L(["Video generation depends on your Copilot plan; if unavailable, the same prompt yields a storyboard for Clipchamp","Plain sentences, one action per clip","Company-approved tool"],["動画生成はプランにより可否。使えない場合は同じプロンプトでClipchamp用の絵コンテを作成","平易な文で1クリップ1動作","社内承認ツール"],["비디오 생성은 플랜에 따라 다름. 안 되면 같은 프롬프트로 Clipchamp용 스토리보드 생성","평이한 문장, 클립당 동작 하나","회사 승인 툴"])},
+ firefly:{name:"Adobe Firefly Video",desc:L("5 s clips, commercially safe","5秒・商用安全","5초 클립, 상업 안전"),syntax:"natural",neg:false,tips:L(["Image-to-video with first (and optional last) frame","Choose camera angle/motion in the UI panel; keep the prompt to subject motion and atmosphere","5 s clips, commercially safe"],["最初(＋最後)のフレームからImage-to-video","カメラはUIパネルで指定し、プロンプトは被写体の動きと雰囲気に","5秒、商用安全"],["첫(그리고 끝) 프레임 기반 Image-to-video","카메라는 UI 패널에서 지정, 프롬프트는 피사체 움직임·분위기만","5초 클립, 상업적으로 안전"])},
+ comfy:{name:"ComfyUI · Qwen",desc:L("Local, seed-locked","ローカル・シード固定","로컬, 시드 고정"),syntax:"comfy",neg:true,tips:L(["Load an image-to-video workflow; paste positive/negative into the CLIP text nodes","Frames = seconds × fps (16 fps default); keep the same seed across scenes","Use Qwen-Image-Edit to fix a keyframe before animating it"],["Image-to-videoワークフローを読み込み、Positive/NegativeをCLIPテキストノードに貼付","フレーム数＝秒×fps(既定16)。シードを全シーンで固定","動かす前にQwen-Image-Editでキーフレームを修正"],["Image-to-video 워크플로우를 열고 Positive/Negative를 CLIP 텍스트 노드에 붙여넣기","프레임 = 초 × fps(기본 16). 시드는 전 씬 동일","애니메이션 전 Qwen-Image-Edit로 키프레임 보정"])},
+ veo:{name:"Google Veo 3",desc:L("8 s with ambient sound","8秒・環境音付き","8초, 앰비언트 사운드"),syntax:"natural",neg:false,tips:L(["Can generate ambient sound; describe it","Natural-language, one paragraph","8 s clips"],["環境音も生成可能","自然な文章で1段落","8秒"],["앰비언트 사운드 생성 가능","자연어 한 문단","8초 클립"])},
+ kling:{name:"Kling",desc:L("Start & end frames","開始・終了フレーム","시작·끝 프레임"),syntax:"natural",neg:true,tips:L(["Start-frame and end-frame both supported","Good for car motion and rain","5 or 10 s"],["開始・終了フレーム対応","車の動きや雨が得意","5/10秒"],["시작·끝 프레임 모두 지원","차량 주행·비 표현에 강함","5/10초"])}};
+const NEG_IMG="blurry, deformed hands, extra fingers, inconsistent face, different person, cropped, text, watermark, logo, distorted car proportions, duplicated wheels";
+const NEG_VID="flicker, morphing face, extra limbs, warping car body, text, watermark, new people, jitter";
+
+const ASSET_TYPES=[O("style","Look sheet","ルックシート","룩 시트"),O("char","Character","人物","인물"),O("vehicle","Vehicle","車両","차량"),O("hmi","HMI screens","HMI画面","HMI 화면"),O("loc","Location","場所","장소")];
+const SHEET_KINDS={
+ char:[O("turn","Turnaround + expressions","ターンアラウンド＋表情","턴어라운드+표정"),O("seated","Seated in car, 4 angles","車内着座4アングル","차내 착석 4앵글"),O("faces","Expression grid 3×3","表情グリッド3×3","표정 그리드 3×3")],
+ vehicle:[O("ext","Exterior 4 views","外観4面","외관 4면"),O("int","Interior 4 views","内装4面","인테리어 4면"),O("both","Exterior + interior 6 panels","外装＋内装6面","외관+인테리어 6면")],
+ hmi:[O("states","All states side by side","全ステート並列","전체 상태 나열"),O("cluster","Cluster + center pair","クラスター＋センター","클러스터+센터 쌍")],
+ loc:[O("three","3 panels, same grade","3パネル同一グレード","3패널 동일 톤"),O("wide","Single wide plate","ワイド1枚","와이드 1장")],
+ style:[O("hero","Hero + palette + material swatches","ヒーロー＋パレット＋素材","히어로+팔레트+재질")]};
+
+/* ============ State & projects ============ */
+const blank=()=>({step:0,draft:"",otype:"emotional",dur:"60",aud:"exec",ux:"",llm:"gemma",ansLang:"en",storyText:"",assetText:"",
+ chars:[],vehicle:{seg:SEGS[0].v,color:COLORS[0].v,intr:INTRS[0].v,feat:[FEATS[0].v,FEATS[1].v]},
+ locs:[],hmiStates:[],props:[],hmi:{disp:DISPS[0].v,theme:THEMES[0].v,accent:ACCENTS[0].v},
+ style:{mood:MOODS[0].v,light:LIGHTS[0].v,palette:PALS[0].v,texture:[TEXS[0].v,TEXS[2].v,TEXS[3].v,TEXS[4].v],aspect:"16:9"},
+ imgAI:"nano",sheetAsset:"style",sheetIdx:0,sheetKind:"hero",ref:false,seed:"",
+ scenes:[],curScene:0,vidAI:"veo",mode6:"one",
+ evalAI:"gemma",scores:[3,3,3,3,3,3,3,3],evalNotes:""});
+const PKEY="uxfs-projects",LEGACY="uxfs-project",LASTKEY="uxfs-last";
+let projects=[],PID=null,VIEW="home",S=blank(),uid=1,saveT=null;
+const $=id=>document.getElementById(id);
+function toast(m){const e=$("toast");e.textContent=m;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800);}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);}catch{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}toast(t("copied"));}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function persist(){try{localStorage.setItem(PKEY,JSON.stringify(projects));return true;}catch{return false;}}
+function loadProjects(){
+ try{projects=JSON.parse(localStorage.getItem(PKEY)||"[]")||[];}catch{projects=[];}
+ if(!projects.length){try{const o=localStorage.getItem(LEGACY);if(o){const p=JSON.parse(o);const s={...blank(),...p.S};s.step=Math.max(0,(s.step||0)-1);projects=[{id:newId(),name:t("legacy"),updated:Date.now(),S:s,uid:p.uid||1}];persist();localStorage.removeItem(LEGACY);}}catch{}}
+}
+const current=()=>projects.find(p=>p.id===PID);
+function setStatus(s){const e=$("status");if(e)e.textContent=s;}
+function saveNow(){clearTimeout(saveT);saveT=null;const p=current();if(!p)return;p.S=S;p.uid=uid;p.updated=Date.now();if(persist())setStatus(`${t("saved")} ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`);}
+function dirty(){if(VIEW!=="work"||!PID)return;setStatus(t("saving"));clearTimeout(saveT);saveT=setTimeout(saveNow,400);}
+function openProject(id){const p=projects.find(x=>x.id===id);if(!p)return;PID=id;S={...blank(),...p.S};S.step=Math.min(Math.max(S.step||0,0),5);p.S=S;
+ uid=Math.max(p.uid||1,...[...S.chars,...S.locs,...S.scenes].map(x=>(x.id||0)+1));try{localStorage.setItem(LASTKEY,id);}catch{}VIEW="work";render();window.scrollTo(0,0);}
+function createProject(name,withSample){S=blank();uid=1;if(withSample)fillSample();const p={id:newId(),name:name||(withSample?t("sample"):t("untitled")),updated:Date.now(),S,uid};projects.unshift(p);persist();openProject(p.id);}
+function duplicateProject(id){const p=projects.find(x=>x.id===id);if(!p)return;const c=JSON.parse(JSON.stringify(p));c.id=newId();c.name=`${t("copyOf")} ${p.name||t("untitled")}`;c.updated=Date.now();projects.unshift(c);persist();render();}
+function deleteProject(id){if(!confirm(t("confirmDel")))return;projects=projects.filter(x=>x.id!==id);persist();render();}
+function importProject(text,fallbackName){let o;try{o=JSON.parse(text);}catch{toast(t("badJson"));return;}
+ if(!o||!o.S||typeof o.S!=="object"){toast(t("badJson"));return;}
+ const p={id:newId(),name:o.name||fallbackName||t("imported"),updated:Date.now(),S:{...blank(),...o.S},uid:o.uid||1};projects.unshift(p);persist();openProject(p.id);}
+function exportProject(){const p=current();if(!p)return;saveNow();const txt=JSON.stringify({name:p.name,S:p.S,uid:p.uid});
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=`${(p.name||"ux-film").replace(/[\\/:*?"<>|]+/g,"_")}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast(t("exported"));}
+ catch{copy(txt);}}
+
+/* ============ Sample project ============ */
+const SAMPLE_DRAFT="A mother drops her child at school on a rainy morning. She is tense about the traffic and the time. The car notices this and quietly takes over the small decisions: it proposes a better route before she asks, holds an incoming call as a silent card, and shows only what she needs on arrival. She realises she never had to think about the car.";
+const SAMPLE_STORY=`Scene 1
+Duration: 6s
+Location: quiet residential street
+Characters: Yui, Ren
+Action: Yui walks out of the house holding Ren's hand, glancing at the grey sky. The car's light bar wakes up as they approach.
+HMI: none
+Emotion: slightly anxious
+Copy: —
+
+Scene 2
+Duration: 6s
+Location: quiet residential street
+Characters: Yui, Ren
+Action: Ren climbs into the rear seat; Yui settles into the driver seat and exhales.
+HMI: idle home
+Emotion: calm
+Copy: —
+
+Scene 3
+Duration: 8s
+Location: car interior
+Characters: Yui
+Action: Before she touches anything, the display quietly shows the school route with a note that the usual road is congested.
+HMI: adaptive suggestion card
+Emotion: curious
+Copy: It already knew.
+
+Scene 4
+Duration: 8s
+Location: suburban road
+Characters: Yui, Ren
+Action: The car pulls into traffic. Ren hums in the back; Yui's shoulders drop a little.
+HMI: navigation with route
+Emotion: calm
+Copy: —
+
+Scene 5
+Duration: 7s
+Location: car interior
+Characters: Yui
+Action: A phone call comes in. The screen holds it as a small quiet card instead of interrupting; Yui glances and keeps driving.
+HMI: incoming notification
+Emotion: focused
+Copy: —
+
+Scene 6
+Duration: 8s
+Location: school gate
+Characters: Yui, Ren
+Action: They arrive early. Ren waves from the gate; Yui watches him go.
+HMI: arrival summary
+Emotion: relieved
+Copy: —
+
+Scene 7
+Duration: 7s
+Location: school gate
+Characters: Yui
+Action: Alone in the car, Yui rests her hands on the wheel. The display fades back to a calm home screen.
+HMI: idle home
+Emotion: calm
+Copy: —
+
+Scene 8
+Duration: 6s
+Location: suburban road
+Characters: Yui
+Action: The car merges back into the morning, light bar glowing softly. Slow fade.
+HMI: none
+Emotion: calm
+Copy: A car that notices first.`;
+const SAMPLE_ASSETS=`CHARACTER: Yui | parent | 36 | woman | japanese | shoulder-length dark hair tucked behind one ear | beige trench coat over a black turtleneck | average | small silver watch
+CHARACTER: Ren | child | 7 | man | japanese | short messy dark hair | light yellow rain jacket over a striped t-shirt, small backpack | slim | -
+VEHICLE: mid-size electric SUV | matte sage green | slim horizontal LED light bar, flush door handles, no visible brand logo | light beige and dark grey, wide curved display across the dashboard, physical dial on the center console
+LOCATION: quiet residential street | early morning | after rain
+LOCATION: car interior | early morning | overcast
+LOCATION: suburban road | mid-morning | after rain
+LOCATION: school gate | mid-morning | after rain
+HMI: adaptive suggestion card
+HMI: navigation with route
+HMI: incoming notification
+HMI: arrival summary
+PROP: small backpack
+PROP: yellow umbrella`;
+function fillSample(){
+ S.draft=SAMPLE_DRAFT;S.ux="The car notices first, without demanding attention.";S.otype="emotional";S.dur="60";S.aud="exec";
+ S.storyText=SAMPLE_STORY;S.scenes=parseScenes(SAMPLE_STORY);S.assetText=SAMPLE_ASSETS;parseAssets(SAMPLE_ASSETS);
+ const shots={1:SHOTS[0].v,2:SHOTS[1].v,3:SHOTS[6].v,4:SHOTS[5].v,5:SHOTS[3].v,6:SHOTS[0].v,7:SHOTS[2].v,8:SHOTS[5].v};
+ const cams={1:CAMS[1].v,3:CAMS[5].v,4:CAMS[2].v,8:CAMS[2].v};
+ S.scenes.forEach(sc=>{if(shots[sc.n])sc.shot=shots[sc.n];if(cams[sc.n])sc.cam=cams[sc.n];if(sc.n===4||sc.n===8)sc.motion="dynamic";if(sc.n===3||sc.n===5)sc.showCar=false;if(sc.n===7)sc.trans="dissolve";});
+}
+
+/* ============ Auto suggestions ============ */
+function ageWord(a,g){const d=Math.floor(a/10)*10,r=a%10;if(a<18)return `around ${a} years old`;const p=r<4?"early":r<7?"mid":"late";const pr=g==="woman"?"her":g==="man"?"his":"their";return `in ${pr} ${p} ${d}s`;}
+function autoChar(c){
+ const g=c.gender,a=c.age,r=c.role;let hair,outfit,build="average";
+ if(a<13){hair=g==="man"?"short messy dark hair":"shoulder-length dark hair with a small clip";outfit="light yellow rain jacket over a striped t-shirt, small backpack";}
+ else if(a<30){hair=g==="man"?"short textured dark hair":"long dark hair in a loose low ponytail";outfit=g==="man"?"light grey hoodie, black slim pants, white sneakers":"cream knit cardigan over a white tee, dark wide-leg jeans";build="slim";}
+ else if(a<45){hair=g==="man"?"short neat dark hair, clean-shaven":"shoulder-length dark hair tucked behind one ear";outfit=g==="man"?"navy blazer over a white t-shirt, grey slacks":"charcoal linen shirt and off-white trousers, small silver watch";}
+ else if(a<60){hair=g==="man"?"short dark hair greying at the temples":"chin-length dark hair with subtle grey";outfit=g==="man"?"dark knit polo and chino trousers":"beige trench coat over a black turtleneck";}
+ else{hair=g==="man"?"cropped grey hair":"short silver hair";outfit=g==="man"?"grey cardigan over a check shirt":"soft blue cardigan and dark slacks";}
+ if(r==="colleague")outfit=g==="man"?"light blue oxford shirt, dark trousers, lanyard":"white blouse, dark trousers, lanyard";
+ return{hair,outfit,build};
+}
+function charLine(c){const p=c.auto?autoChar(c):c;const nat=NAT_TXT[c.nat];const who=c.age<13?(c.gender==="man"?"boy":c.gender==="woman"?"girl":"child"):c.age<18?(c.gender==="man"?"teenage boy":c.gender==="woman"?"teenage girl":"teenager"):(c.gender==="nb"?"person":c.gender);return `${c.name||"the character"}: ${nat?nat+" ":""}${who} ${ageWord(c.age,c.gender)}, ${p.build||"average"} build, ${p.hair}, wearing ${p.outfit}${c.extra?", "+c.extra:""}`;}
+function vehLine(){const v=S.vehicle;return `${v.seg}, ${v.color} body, ${v.feat.join(", ")||"clean surfaces"}; interior: ${v.intr}`;}
+function hmiLine(){const h=S.hmi;return `${h.disp}, ${h.theme}, single accent color ${h.accent}, rounded cards, sans-serif type`;}
+function styleLine(){const s=S.style;return `${s.mood}, ${s.light}, ${s.palette} palette, ${s.texture.join(", ")}, clean modern aesthetic, no watermarks`;}
+function locLine(l){return `${l.desc||"location"}, ${l.time}, ${l.weather}`;}
+const durSec=()=>parseInt(S.dur,10);
+const totalSecs=()=>S.scenes.reduce((a,s)=>a+(parseInt(s.secs)||6),0);
+
+/* ============ Prompt builders (always English) ============ */
+const LANGNAME={en:"English",ja:"Japanese",ko:"Korean"};
+function p_story(){
+ const ot=OUT_TYPES.find(o=>o.v===S.otype);const shots=Math.round(durSec()/7);
+ return `You are a senior film director and UX writer for an automotive brand. Help me turn a rough idea into a ${S.dur}-second UX concept film that will later be generated shot-by-shot with AI image and video tools.
+
+FILM TYPE: ${ot.label.en}. ${OUT_DESC[S.otype]}
+AUDIENCE: ${AUD.find(a=>a.v===S.aud).label.en}.
+UX MESSAGE THAT MUST LAND: ${S.ux||"(not specified — propose one and state it first)"}
+
+MY DRAFT:
+"""
+${S.draft||"(empty — propose a story from the UX message)"}
+"""
+
+TASK
+1. Rewrite the story as ${shots} to ${shots+2} scenes for ${S.dur} seconds total. Each scene must be filmable as one static keyframe plus 4–10 seconds of simple motion (AI video cannot handle complex action).
+2. Keep the cast to at most 2 people and 1 vehicle. Reuse the same locations where possible.
+3. For each scene use EXACTLY this template so it can be parsed automatically:
+
+Scene 1
+Duration: 6s
+Location: <one line>
+Characters: <names, comma separated>
+Action: <what happens, one or two sentences, present tense>
+HMI: <what the car screen shows, or "none">
+Emotion: <one word>
+Copy: <voice-over or on-screen text, or "—">
+
+4. After the scenes, add:
+CHARACTERS: one line per character with name, role, approximate age, and personality in a few words.
+LOCATIONS: one line per location.
+TAGLINE: one closing line (only if the film type needs it).
+
+Answer in ${LANGNAME[S.ansLang]}. Keep field names in English exactly as written. Do not add commentary.`;
+}
+function p_assets(){
+ const li=a=>a.map(o=>o.v).join(" / ");
+ return `Read the scene list below and list every asset that must be generated in advance so the film stays visually consistent.
+
+"""
+${S.storyText||"(paste the scene list from step 1)"}
+"""
+
+Answer ONLY with lines in this exact machine-readable format, one asset per line, fields separated by " | ". Use the allowed values exactly where a list is given; free text elsewhere must be in English.
+
+CHARACTER: name | role [${li(ROLES)}] | age (number) | gender [${li(GEN)}] | background [${li(NATS)}] | hair (short phrase) | outfit (short phrase) | build [${li(BUILDS)}] | extra details or "-"
+VEHICLE: segment [${li(SEGS)}] | exterior color [${li(COLORS)}] | design cues (comma separated, from: ${li(FEATS)}) | interior [${li(INTRS)}]
+LOCATION: short description | time [${li(TIMES)}] | weather [${li(WEATHERS)}]
+HMI: screen state (short phrase, e.g. navigation with route)
+PROP: item the character holds or uses
+
+Write one CHARACTER line per person, one VEHICLE line, one LOCATION line per place, one HMI line per distinct screen state, one PROP line per item. No headings, no commentary, no markdown.`;
+}
+function styleBlock(ai){const s=styleLine();if(ai.syntax==="natural")return `Style: ${s}. Aspect ratio ${S.style.aspect}.`;if(ai.syntax==="short")return s.split(", ").slice(0,5).join(", ");return s+(S.imgAI==="midjourney"?"":`, aspect ratio ${S.style.aspect}`);}
+function finish(body,aiKey){
+ const ai=IMG_AIS[aiKey];let p;
+ if(ai.syntax==="natural")p=`${body} ${styleBlock(ai)}`;
+ else p=`${body.replace(/\.\s+/g,", ").replace(/\.$/,"")}, ${styleBlock(ai)}`;
+ if(S.ref){p=(aiKey==="midjourney"?p:`${ai.ref} ${p}`);}
+ if(aiKey==="sdxl")p="(reference sheet:1.2), "+p;
+ if(aiKey==="vizcom")p="product render, "+p;
+ if(aiKey==="nano")p="Generate an image. "+p;
+ if(aiKey==="midjourney")p=`${p} --ar ${S.style.aspect} --style raw --s 100${S.seed?" --seed "+S.seed:""}${S.ref?" "+ai.ref:""}`;
+ return p;
+}
+function p_sheet(){
+ const k=S.sheetKind;let body="";
+ if(S.sheetAsset==="char"){const c=S.chars[S.sheetIdx];if(!c)return t("needChar");
+  const base=`Character reference sheet, single character — ${charLine(c)}.`;
+  if(k==="turn")body=`${base} Show full-body front, side and back turnaround on a plain light-grey background, plus four head close-ups: neutral, slight smile, focused, relieved.${(S.props||[]).length?` Small panel of props at the bottom: ${S.props.join(", ")}.`:""} Same face, body and outfit in every view, evenly lit.`;
+  if(k==="seated")body=`${base} Four panels of the same person seated in the driver seat of a ${S.vehicle.seg} (${S.vehicle.intr}): from the passenger side, from the rear seat, over-the-shoulder toward the dashboard, and a front close-up through the windshield. Identical appearance in all panels.`;
+  if(k==="faces")body=`${base} 3x3 grid of head-and-shoulders portraits, same lighting, expressions: neutral, slight smile, focused, worried, relieved, surprised, laughing, tired, listening. Identical face in every cell.`;
+ }
+ if(S.sheetAsset==="vehicle"){const base=`Vehicle reference sheet: ${vehLine()}.`;
+  if(k==="ext")body=`${base} Panels: front 3/4 view, side profile, rear 3/4 view, front view. Studio lighting, plain background, identical vehicle in every panel.`;
+  if(k==="int")body=`${base} Panels: driver-seat view facing forward, passenger view of the dashboard, rear-seat view, close-up of the center console. Identical interior in every panel.`;
+  if(k==="both")body=`${base} Six panels: front 3/4, side profile, rear 3/4, driver-seat forward view, passenger view of dashboard, rear seat. Studio lighting, plain background, identical vehicle throughout.`;}
+ if(S.sheetAsset==="hmi"){const states=[...new Set([...(S.hmiStates||[]),...S.scenes.map(s=>s.hmi).filter(h=>h&&h!=="none")])];const st=states.length?states:["idle home","navigation with route","incoming notification","arrival summary"];
+  const base=`Automotive HMI screen design sheet, flat UI mockup, straight-on, no perspective. ${hmiLine()}, thin placeholder bars instead of readable text.`;
+  if(k==="states")body=`${base} Show these states side by side: ${st.join(", ")}. Consistent grid, spacing and iconography.`;
+  if(k==="cluster")body=`${base} Two rows: instrument cluster on top, center display below, for each of these states: ${st.join(", ")}. Consistent visual language across both screens.`;}
+ if(S.sheetAsset==="loc"){const ls=S.locs.length?S.locs:[{desc:"quiet residential street",time:"early morning",weather:"overcast"}];
+  if(k==="three")body=`Location reference sheet, ${ls.length} panels: ${ls.map((l,i)=>`(${i+1}) ${locLine(l)}`).join("; ")}. Same color grade in every panel, no people, no vehicles.`;
+  if(k==="wide"){const l=ls[S.sheetIdx]||ls[0];body=`Wide establishing plate: ${locLine(l)}. Empty of people and vehicles, room in the frame to place a car later.`;}}
+ if(S.sheetAsset==="style")body=`Visual look sheet for a ${S.dur}-second automotive UX film. One hero image of ${vehLine().split(";")[0]} with a person walking toward it, plus three small panels: color palette swatches, lighting reference, material close-up. This sheet defines the look for every following image.`;
+ return finish(body,S.imgAI);
+}
+function sceneBody(sc){
+ const who=sc.who.map(id=>S.chars.find(c=>c.id===id)).filter(Boolean).map(charLine).join("; ");
+ const loc=S.locs.find(l=>l.id===sc.loc);
+ const parts=[`Scene ${sc.n} keyframe, ${sc.shot}, ${sc.cam.replace(/^slow |^static /,"")} framing.`,
+  who?`Characters: ${who}.`:"",
+  loc?`Location: ${locLine(loc)}.`:"",
+  sc.showCar!==false?`Vehicle: ${vehLine()}.`:"",
+  `Action: ${sc.action||"(describe the moment)"}. Mood: ${sc.emotion}.`,
+  sc.hmi&&sc.hmi!=="none"?`The car display shows ${sc.hmi} (${hmiLine()}).`:"",
+  "Everyone and everything must match the reference sheets exactly."].filter(Boolean);
+ return parts.join(" ");
+}
+function p_scene(){const sc=S.scenes[S.curScene];if(!sc)return t("noScenes");return finish(sceneBody(sc),S.imgAI);}
+function vidOne(sc,i){
+ const ai=VID_AIS[S.vidAI];const next=S.scenes[i+1];const who=sc.who.map(id=>S.chars.find(c=>c.id===id)?.name).filter(Boolean).join(", ");
+ const secs=parseInt(sc.secs)||6;
+ const motTxt={subtle:"very subtle motion: breathing, blinking, light shifting",natural:"natural everyday motion, "+(sc.action||""),dynamic:"the car is in motion, environment passes by, "+(sc.action||"")}[sc.motion||"natural"];
+ const trans=next?(sc.trans==="match"?"match-cut on the screen":sc.trans==="dissolve"?"dissolve":sc.trans==="whip"?"whip-pan":"cut"):null;
+ const hmi=sc.hmi&&sc.hmi!=="none"?`screen content (${sc.hmi}) stays legible, no flicker`:"";
+ if(ai.syntax==="tags")return `Scene ${sc.n} (${secs}s) — keyframe attached. ${sc.cam}, ${motTxt.replace(/\.$/,"")}, ${hmi?hmi+", ":""}consistent lighting, no new objects`;
+ if(ai.syntax==="comfy")return `Scene ${sc.n} — image-to-video, ${secs}s ≈ ${secs*16} frames @16fps, seed ${S.seed||"fixed"}\nPOSITIVE: ${motTxt}, ${sc.cam}, ${sc.emotion} mood, ${hmi?hmi+", ":""}same person and vehicle as the input image, ${styleLine()}, smooth temporal consistency\nNEGATIVE: flicker, morphing face, extra limbs, warping car body, text, watermark, new people, jitter, oversaturated`;
+ const snd=S.vidAI==="veo"?` Ambient sound: ${sc.emotion==="calm"?"quiet cabin, distant traffic":"soft rain and cabin hum"}.`:"";
+ const cam=S.vidAI==="firefly"?"":` Camera: ${sc.cam}.`;
+ return `Scene ${sc.n} (${secs}s) — start from the attached keyframe. ${motTxt}.${cam} ${who?who+" keep":"Keep"} the exact appearance from the first frame. ${hmi?"The "+hmi+".":""} Emotion: ${sc.emotion}. No new people or objects enter the frame.${snd}${trans?` End on a frame that can ${trans} to scene ${next.n}.`:" Hold the final frame for one second."}`;
+}
+function p_video(){
+ if(!S.scenes.length)return t("noScenes");
+ const head=`Video AI: ${VID_AIS[S.vidAI].name}. Global look: ${styleLine()}. Aspect ${S.style.aspect}.\n\n`;
+ if(S.mode6==="one"){const i=S.curScene;const sc=S.scenes[i];return sc?head+vidOne(sc,i):"";}
+ const all=S.scenes.map((sc,i)=>vidOne(sc,i)).join("\n\n");
+ const asm=`\n\nASSEMBLY NOTE FOR THE EDITOR\nOrder: ${S.scenes.map(s=>s.n).join(" → ")}. Total ${totalSecs()}s (target ${S.dur}s).\nTransitions: ${S.scenes.slice(0,-1).map((s,i)=>`${s.n}→${S.scenes[i+1].n} ${s.trans||"cut"}`).join(", ")}.\nColor: apply one grade to all clips (${S.style.palette}). Music: one continuous track, ${S.otype==="montage"?"rhythmic":"restrained"}.\nCopy/VO: ${S.scenes.map(s=>s.copy).filter(c=>c&&c!=="—").join(" / ")||"none"}.`;
+ return head+all+asm;
+}
+function p_eval(){
+ const c=t("crit");
+ return `You are reviewing an AI-generated ${S.dur}-second automotive UX concept film. The intended film type is "${OUT_TYPES.find(o=>o.v===S.otype).label.en}" and the UX message is: "${S.ux||"(see script)"}".
+
+I will attach frames from the film (one per scene) and, if available, the reference sheets. Score each criterion from 1 to 5 and explain in one sentence, then list the three most important fixes and which production step each belongs to (Story / Assets / Sheets / Scenes / Video).
+
+Criteria:
+${c.map((x,i)=>`${i+1}. ${x}`).join("\n")}
+
+Scene list for context:
+"""
+${S.scenes.map(s=>`Scene ${s.n}: ${s.action||""} (${s.emotion}, HMI: ${s.hmi||"none"})`).join("\n")||S.storyText||"(none)"}
+"""
+
+Return a table, then the fixes. Answer in ${LANGNAME[S.ansLang]}.`;
+}
+
+/* ============ Parsers ============ */
+function newChar(name){return{id:uid++,name:name||"",role:"driver",age:34,nat:"japanese",gender:"woman",auto:true,hair:"",outfit:"",build:"average",extra:""};}
+function newScene(){return{id:uid++,n:S.scenes.length+1,secs:6,action:"",loc:S.locs[0]?.id||null,who:[],shot:SHOTS[1].v,cam:CAMS[1].v,hmi:"none",emotion:"calm",copy:"",motion:"natural",trans:"cut",showCar:true};}
+function renumber(){S.scenes.forEach((x,i)=>x.n=i+1);}
+function parseScenes(txt){
+ const lines=txt.split(/\r?\n/);const out=[];let cur=null;
+ const key=(l,k)=>{const m=l.match(new RegExp(`^\\s*(${k})\\s*[:：]\\s*(.+)$`,"i"));return m?m[2].trim():null;};
+ for(const l of lines){
+  const h=l.match(/^\s*(?:#+\s*)?(?:scene|씬|シーン|장면)\s*(\d+)/i);
+  if(h){cur={id:uid++,n:parseInt(h[1]),secs:6,action:"",loc:null,who:[],shot:SHOTS[1].v,cam:CAMS[1].v,hmi:"none",emotion:"calm",copy:"",motion:"natural",trans:"cut",showCar:true,rawLoc:"",rawWho:""};out.push(cur);continue;}
+  if(!cur)continue;let v;
+  if((v=key(l,"duration|길이|尺|時間")))cur.secs=parseInt(v)||6;
+  else if((v=key(l,"location|장소|場所|ロケーション")))cur.rawLoc=v;
+  else if((v=key(l,"characters?|등장인물|인물|登場人物|人物")))cur.rawWho=v;
+  else if((v=key(l,"action|행동|액션|アクション|動作")))cur.action=v;
+  else if((v=key(l,"hmi|화면|画面")))cur.hmi=/^(none|없음|なし|—|-)$/i.test(v)?"none":v;
+  else if((v=key(l,"emotion|감정|感情")))cur.emotion=v;
+  else if((v=key(l,"copy|카피|コピー|vo")))cur.copy=/^(—|-|none|없음|なし)$/i.test(v)?"":v;
+ }
+ for(const sc of out){
+  if(sc.rawLoc){let l=S.locs.find(x=>x.desc.toLowerCase()===sc.rawLoc.toLowerCase());if(!l){l={id:uid++,desc:sc.rawLoc,time:TIMES[0].v,weather:WEATHERS[0].v};S.locs.push(l);}sc.loc=l.id;}
+  if(sc.rawWho){for(const nm of sc.rawWho.split(/[,、，/]/).map(x=>x.trim()).filter(Boolean)){let c=S.chars.find(x=>x.name.toLowerCase()===nm.toLowerCase());if(!c){c=newChar(nm);S.chars.push(c);}sc.who.push(c.id);}}
+  delete sc.rawLoc;delete sc.rawWho;
+ }
+ out.forEach((sc,i)=>sc.n=i+1);
+ return out;
+}
+function pick(opts,txt,dflt){const t=(txt||"").toLowerCase().trim();if(!t||t==="-")return dflt;let o=opts.find(x=>x.v.toLowerCase()===t);if(o)return o.v;o=opts.find(x=>t.includes(x.v.toLowerCase())||x.v.toLowerCase().includes(t)||Object.values(x.label).some(l=>l.toLowerCase()===t));return o?o.v:dflt;}
+function parseAssets(txt){
+ let n={c:0,v:0,l:0,h:0,p:0};
+ for(const raw of txt.split(/\r?\n/)){
+  const m=raw.match(/^\s*[-*•]?\s*(character|vehicle|location|hmi|prop|인물|차량|장소|화면|소품|人物|車両|場所|画面|小道具)\s*[:：]\s*(.+)$/i);if(!m)continue;
+  const k=m[1].toLowerCase(),f=m[2].split("|").map(x=>x.trim());const d=x=>x&&x!=="-"?x:"";
+  if(/character|인물|人物/.test(k)){const c=S.chars.find(x=>x.name.toLowerCase()===f[0].toLowerCase())||(()=>{const c=newChar(f[0]);S.chars.push(c);return c;})();
+   c.role=pick(ROLES,f[1],c.role);c.age=parseInt(f[2])||c.age;c.gender=pick(GEN,f[3]==="nonbinary"?"nb":f[3],c.gender);c.nat=pick(NATS,f[4],c.nat);
+   if(d(f[5])||d(f[6])){c.auto=false;const a=autoChar(c);c.hair=d(f[5])||a.hair;c.outfit=d(f[6])||a.outfit;c.build=pick(BUILDS,f[7],a.build);}c.extra=d(f[8]);n.c++;}
+  else if(/vehicle|차량|車両/.test(k)){const v=S.vehicle;v.seg=pick(SEGS,f[0],v.seg);v.color=pick(COLORS,f[1],v.color);const cues=(f[2]||"").split(",").map(x=>pick(FEATS,x,null)).filter(Boolean);if(cues.length)v.feat=[...new Set(cues)];v.intr=pick(INTRS,f[3],v.intr);n.v++;}
+  else if(/location|장소|場所/.test(k)){let l=S.locs.find(x=>x.desc.toLowerCase()===f[0].toLowerCase());if(!l){l={id:uid++,desc:f[0],time:TIMES[0].v,weather:WEATHERS[0].v};S.locs.push(l);}l.time=pick(TIMES,f[1],l.time);l.weather=pick(WEATHERS,f[2],l.weather);n.l++;}
+  else if(/hmi|화면|画面/.test(k)){S.hmiStates=S.hmiStates||[];if(!S.hmiStates.includes(f[0]))S.hmiStates.push(f[0]);n.h++;}
+  else if(/prop|소품|小道具/.test(k)){S.props=S.props||[];if(!S.props.includes(f[0]))S.props.push(f[0]);n.p++;}
+ }
+ return n;
+}
+
+/* ============ UI helpers ============ */
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function el(html){const d=document.createElement("div");d.innerHTML=html.trim();return d.firstElementChild;}
+function chips(opts,get,set,multi){
+ const w=el('<div class="chips"></div>');
+ opts.forEach(o=>{const c=el(`<button type="button" class="chip">${esc(lb(o))}</button>`);
+  const cur=get();c.setAttribute("aria-pressed",multi?cur.includes(o.v):cur===o.v);
+  c.onclick=()=>{if(multi){const a=[...get()];const i=a.indexOf(o.v);i>=0?a.splice(i,1):a.push(o.v);set(a);}else set(o.v);render();};w.appendChild(c);});
+ return w;
+}
+function field(label,node){const f=el(`<div class="field"><label class="t">${label}</label></div>`);f.appendChild(node);return f;}
+function sel(opts,get,set,fmtFn){const s=el('<select></select>');opts.forEach(o=>{const op=document.createElement("option");op.value=o.v;op.textContent=fmtFn?fmtFn(o):lb(o);op.selected=get()===o.v;s.appendChild(op);});s.onchange=e=>{set(e.target.value);render();};return s;}
+function txt(get,set,ph,area){const n=el(area?`<textarea placeholder="${esc(ph||"")}"></textarea>`:`<input type="text" placeholder="${esc(ph||"")}">`);n.value=get()||"";n.oninput=e=>{set(e.target.value);renderOut();};return n;}
+function toggle(get,set){const w=el('<span class="toggle"></span>');[[true,t("auto")],[false,t("custom")]].forEach(([v,l])=>{const b=el(`<button type="button">${l}</button>`);b.setAttribute("aria-pressed",get()===v);b.onclick=()=>{set(v);render();};w.appendChild(b);});return w;}
+function cards(list,get,set){const w=el('<div class="cards"></div>');list.forEach(o=>{const c=el(`<button type="button" class="card"><strong>${esc(o.name||lb(o))}</strong>${o.desc?`<span>${esc(lb(o.desc))}</span>`:""}</button>`);c.setAttribute("aria-pressed",get()===o.v);c.onclick=()=>{set(o.v);render();};w.appendChild(c);});return w;}
+function sect(h,lead){return el(`<section><h2>${h}</h2>${lead?`<p class="lead">${lead}</p>`:""}</section>`);}
+function emptyGo(msg,step){const e=el(`<div class="empty">${msg} </div>`);const b=el(`<button type="button" class="linkbtn">${t("goStep")} ${step+1} →</button>`);b.onclick=()=>go(step);e.appendChild(b);return e;}
+function go(i){S.step=i;render();window.scrollTo(0,0);}
+
+/* ============ Home view ============ */
+function projSummary(p){const s=p.S||{};const d=new Date(p.updated||0);
+ const parts=[`${t("updated")} ${d.toLocaleDateString()} ${d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`,`${t("stepN")} ${Math.min(s.step||0,5)+1} · ${t("steps")[Math.min(s.step||0,5)]}`];
+ if(s.scenes?.length)parts.push(fmt(t("scenesU"),{n:s.scenes.length}));if(s.chars?.length)parts.push(fmt(t("charsU"),{n:s.chars.length}));return parts.join(" · ");}
+function howSection(){
+ const lg=document.querySelector(".top .logo").outerHTML.replace(/id="lg/g,'id="hw').replace(/url\(#lg/g,"url(#hw").replace('class="logo"','class="logo" aria-hidden="true"');
+ const tl=t("howOut").map((o,i)=>`<li><em>${t("howAI")[i]}</em><i></i><b><u>${i+1}</u>${t("steps")[i]}</b><span>${o}</span></li>`).join("")+`<li class="fin"><em>${t("howEdit")}</em><i></i><b>${t("howFin")}</b><span>${t("howFinS")}</span></li>`;
+ return el(`<section class="how"><h2>${t("howH")}</h2>
+  <div class="pair"><div class="pbox">${lg}<div><strong>UX Film Studio</strong><span>${t("howA")}</span></div></div>
+  <div class="plink"><span class="go">${t("howGo")}</span><span class="back">${t("howBack")}</span></div>
+  <div class="pbox ai"><b class="aiico" aria-hidden="true">✦</b><div><strong>${t("howBT")}</strong><span>ChatGPT · Claude · Gemini · Midjourney · Veo …</span></div></div></div>
+  <ol class="tl">${tl}</ol>
+  <p class="rev">↺ ${t("howRev")}</p>
+  <p class="safe"><b aria-hidden="true">&#128274;</b><span>${t("hSafe")}</span></p></section>`);
+}
+/* Home has two pages: "intro" (how it works) and "projects". First visit with no projects lands on intro; otherwise on projects. */
+let HOMEP=null;
+function renderHome(){
+ VIEW="home";if(!HOMEP)HOMEP=projects.length?"projects":"intro";
+ ["homeBtn","pname","exportP","steps","guide","work"].forEach(id=>$(id).classList.add("hidden"));$("title").classList.remove("hidden");$("tagline").textContent=t("tagline");setStatus("");
+ const h=$("home");h.classList.remove("hidden");h.innerHTML="";
+ if(HOMEP==="intro"){const how=howSection();const cta=el(`<div class="cta"><button type="button" class="btn lg">${t("startCta")} →</button></div>`);cta.firstElementChild.onclick=()=>{HOMEP="projects";render();window.scrollTo(0,0);};how.appendChild(cta);h.appendChild(how);return;}
+ const hero=el(`<section class="hero"><h2>${t("hHow")}</h2><p class="lead" style="margin:0 0 10px">${t("hLead")} <button type="button" class="linkbtn">${t("seeHow")}</button></p></section>`);
+ hero.querySelector(".linkbtn").onclick=()=>{HOMEP="intro";render();window.scrollTo(0,0);};
+ let last=null;try{const id=localStorage.getItem(LASTKEY);last=projects.find(p=>p.id===id);}catch{}
+ if(last){const b=el(`<button class="btn">${t("resume")}: ${esc(last.name||t("untitled"))} →</button>`);b.onclick=()=>openProject(last.id);hero.appendChild(b);}
+ h.appendChild(hero);
+ const grid=el('<div class="home-grid"></div>');
+ const n=sect(t("hNew"));const nameIn=el(`<input type="text" placeholder="${esc(t("projNamePh"))}">`);n.appendChild(field(t("projName"),nameIn));
+ const row=el('<div class="row"></div>');const b1=el(`<button class="btn">${t("startBlank")}</button>`);b1.onclick=()=>createProject(nameIn.value.trim(),false);
+ const b2=el(`<button class="btn ghost">${t("startSample")}</button>`);b2.onclick=()=>createProject(nameIn.value.trim(),true);row.append(b1,b2);n.appendChild(row);
+ n.appendChild(el(`<p class="note">${t("sampleNote")}</p>`));grid.appendChild(n);
+ const c=sect(t("hCont"));
+ if(!projects.length)c.appendChild(el(`<p class="empty">${t("noProj")}</p>`));
+ projects.forEach(p=>{const r=el(`<div class="proj"><div class="pi"><b></b><span></span></div></div>`);r.querySelector("b").textContent=p.name||t("untitled");r.querySelector("span").textContent=projSummary(p);
+  const o=el(`<button class="btn sm">${t("open")}</button>`);o.onclick=()=>openProject(p.id);
+  const d=el(`<button class="btn ghost sm">${t("dup")}</button>`);d.onclick=()=>duplicateProject(p.id);
+  const x=el(`<button class="btn ghost sm">${t("delP")}</button>`);x.onclick=()=>deleteProject(p.id);r.append(o,d,x);c.appendChild(r);});
+ grid.appendChild(c);
+ const im=sect(t("hImport"),t("impLead"));
+ const f=el('<input type="file" accept=".json,application/json">');f.onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>importProject(rd.result,file.name.replace(/\.json$/i,""));rd.readAsText(file);};
+ im.appendChild(field(t("impFile"),f));
+ const ta=el(`<textarea placeholder="${esc(t("impPastePh"))}" style="min-height:70px"></textarea>`);im.appendChild(ta);
+ const ib=el(`<button class="btn ghost sm" style="margin-top:8px">${t("impBtn")}</button>`);ib.onclick=()=>importProject(ta.value,"");im.appendChild(ib);grid.appendChild(im);
+ h.appendChild(grid);
+}
+
+/* ============ Step 1 · Story ============ */
+function step1(){
+ const s=sect(t("s1h"),t("s1lead"));
+ s.appendChild(field(t("draft"),txt(()=>S.draft,v=>S.draft=v,t("draftPh"),true)));
+ s.appendChild(field(t("otype"),cards(OUT_TYPES.map(o=>({v:o.v,label:o.label,desc:OUT_SHORT[o.v]})),()=>S.otype,v=>S.otype=v)));
+ const g=el('<div class="grid2"></div>');g.appendChild(field(t("dur"),chips(DUR,()=>S.dur,v=>S.dur=v)));g.appendChild(field(t("aud"),chips(AUD,()=>S.aud,v=>S.aud=v)));s.appendChild(g);
+ s.appendChild(field(t("ux"),txt(()=>S.ux,v=>S.ux=v,t("uxPh"))));
+ const b=sect(t("s1bh"),t("s1blead"));
+ const ta=txt(()=>S.storyText,v=>S.storyText=v,"Scene 1\nDuration: 6s\nLocation: ...",true);ta.style.minHeight="160px";b.appendChild(ta);
+ const row=el('<div class="row" style="margin-top:8px"></div>');
+ const pb=el(`<button type="button" class="btn">${t("parse")}</button>`);
+ pb.onclick=()=>{if(!(S.storyText||"").trim()){toast(t("parsedNone"));return;}
+  if(S.scenes.length&&!confirm(fmt(t("replaceScenes"),{n:S.scenes.length})))return;
+  const sc=parseScenes(S.storyText);if(!sc.length){toast(t("parsedNone"));return;}
+  S.scenes=sc;S.curScene=0;toast(fmt(t("parsed"),{n:sc.length}));render();};
+ row.appendChild(pb);
+ row.appendChild(S.scenes.length?el(`<span class="ok">✓ ${fmt(t("scenesReady"),{n:S.scenes.length})}</span>`):document.createTextNode(""));
+ b.appendChild(row);
+ return[s,b];
+}
+
+/* ============ Step 2 · Assets ============ */
+function charCard(c,i){
+ const w=el('<div class="item"></div>');
+ const hd=el('<div class="hd"></div>');hd.appendChild(txt(()=>c.name,v=>c.name=v,t("name")));
+ hd.appendChild(toggle(()=>c.auto,v=>{c.auto=v;if(!v){const a=autoChar(c);c.hair=c.hair||a.hair;c.outfit=c.outfit||a.outfit;c.build=c.build||a.build;}}));
+ const d=el(`<button type="button" class="btn ghost sm">${t("del")}</button>`);d.onclick=()=>{if(!confirm(t("confirmDelChar")))return;S.chars.splice(i,1);S.scenes.forEach(s=>s.who=s.who.filter(x=>x!==c.id));render();};hd.appendChild(d);w.appendChild(hd);
+ const g=el('<div class="grid2"></div>');
+ g.appendChild(field(t("role"),sel(ROLES,()=>c.role,v=>c.role=v)));
+ g.appendChild(field(t("gender"),chips(GEN,()=>c.gender,v=>c.gender=v)));
+ const ageF=field(`${t("age")}: <b>${c.age}</b>`,el(`<input type="range" min="5" max="80" value="${c.age}">`));const rg=ageF.querySelector("input");rg.oninput=e=>{c.age=+e.target.value;ageF.querySelector("b").textContent=c.age;renderOut();};rg.onchange=()=>render();g.appendChild(ageF);
+ g.appendChild(field(t("nat"),sel(NATS,()=>c.nat,v=>c.nat=v)));w.appendChild(g);
+ const a=autoChar(c);
+ if(c.auto)w.appendChild(el(`<p class="note" style="margin:4px 0 0">${t("hair")}: ${esc(a.hair)} · ${t("outfit")}: ${esc(a.outfit)}</p>`));
+ else{const g2=el('<div class="grid2"></div>');g2.appendChild(field(t("hair"),txt(()=>c.hair,v=>c.hair=v,a.hair)));g2.appendChild(field(t("outfit"),txt(()=>c.outfit,v=>c.outfit=v,a.outfit)));g2.appendChild(field(t("build"),chips(BUILDS,()=>c.build,v=>c.build=v)));g2.appendChild(field(t("extra"),txt(()=>c.extra,v=>c.extra=v,"glasses, wedding ring…")));w.appendChild(g2);}
+ return w;
+}
+function step2(){
+ const s=sect(t("s2h"),t("s2lead"));
+ const ta=el('<textarea placeholder="CHARACTER: Yui | driver | 34 | woman | japanese | ..."></textarea>');ta.value=S.assetText||"";ta.oninput=e=>{S.assetText=e.target.value;dirty();};s.appendChild(ta);
+ const row=el('<div class="row" style="margin-top:8px"></div>');const b=el(`<button type="button" class="btn">${t("register")}</button>`);
+ b.onclick=()=>{const n=parseAssets(S.assetText||"");const tot=n.c+n.v+n.l+n.h+n.p;toast(tot?fmt(t("registered"),n):t("registeredNone"));render();};
+ row.appendChild(b);s.appendChild(row);
+ const ch=sect(`${t("chars")} <span class="count">${S.chars.length}</span>`,t("charsLead"));
+ if(!S.chars.length)ch.appendChild(el(`<p class="empty">${t("noChars")}</p>`));
+ S.chars.forEach((c,i)=>ch.appendChild(charCard(c,i)));
+ const add=el(`<button type="button" class="btn ghost sm">+ ${t("addChar")}</button>`);add.onclick=()=>{S.chars.push(newChar());render();};ch.appendChild(add);
+ const ve=sect(t("vehicle"));const g=el('<div class="grid2"></div>');g.appendChild(field(t("seg"),sel(SEGS,()=>S.vehicle.seg,v=>S.vehicle.seg=v)));g.appendChild(field(t("color"),sel(COLORS,()=>S.vehicle.color,v=>S.vehicle.color=v)));ve.appendChild(g);
+ ve.appendChild(field(t("intr"),chips(INTRS,()=>S.vehicle.intr,v=>S.vehicle.intr=v)));ve.appendChild(field(t("feat"),chips(FEATS,()=>S.vehicle.feat,v=>S.vehicle.feat=v,true)));
+ const lo=sect(`${t("locs")} <span class="count">${S.locs.length}</span>`);
+ if(!S.locs.length)lo.appendChild(el(`<p class="empty">${t("noLocs")}</p>`));
+ S.locs.forEach((l,i)=>{const w=el('<div class="item"></div>');const hd=el('<div class="hd"></div>');hd.appendChild(txt(()=>l.desc,v=>l.desc=v,t("locPh")));
+  const d=el(`<button type="button" class="btn ghost sm">${t("del")}</button>`);d.onclick=()=>{if(!confirm(t("confirmDelLoc")))return;S.locs.splice(i,1);S.scenes.forEach(s=>{if(s.loc===l.id)s.loc=null;});render();};hd.appendChild(d);w.appendChild(hd);
+  const g2=el('<div class="grid2"></div>');g2.appendChild(field(t("time"),chips(TIMES,()=>l.time,v=>l.time=v)));g2.appendChild(field(t("weather"),chips(WEATHERS,()=>l.weather,v=>l.weather=v)));w.appendChild(g2);lo.appendChild(w);});
+ const addL=el(`<button type="button" class="btn ghost sm">+ ${t("addLoc")}</button>`);addL.onclick=()=>{S.locs.push({id:uid++,desc:"",time:TIMES[0].v,weather:WEATHERS[0].v});render();};lo.appendChild(addL);
+ const hm=sect(t("hmi"),t("hmiLead"));
+ hm.appendChild(field(t("hmiStates"),txt(()=>(S.hmiStates||[]).join(", "),v=>S.hmiStates=v.split(",").map(x=>x.trim()).filter(Boolean),"idle home, navigation with route")));
+ hm.appendChild(field(t("disp"),chips(DISPS,()=>S.hmi.disp,v=>S.hmi.disp=v)));
+ const g3=el('<div class="grid2"></div>');g3.appendChild(field(t("theme"),chips(THEMES,()=>S.hmi.theme,v=>S.hmi.theme=v)));g3.appendChild(field(t("accent"),chips(ACCENTS,()=>S.hmi.accent,v=>S.hmi.accent=v)));hm.appendChild(g3);
+ const pr=sect(t("props"),t("propsLead"));pr.appendChild(txt(()=>(S.props||[]).join(", "),v=>S.props=v.split(",").map(x=>x.trim()).filter(Boolean),"smartphone, coffee cup"));
+ return[s,ch,ve,lo,hm,pr];
+}
+
+/* ============ Step 3 · Look & sheets ============ */
+function step3(){
+ const st=sect(t("s3h"),t("s3lead"));
+ st.appendChild(field(t("mood"),chips(MOODS,()=>S.style.mood,v=>S.style.mood=v)));
+ st.appendChild(field(t("light"),chips(LIGHTS,()=>S.style.light,v=>S.style.light=v)));
+ st.appendChild(field(t("palette"),chips(PALS,()=>S.style.palette,v=>S.style.palette=v)));
+ st.appendChild(field(t("texture"),chips(TEXS,()=>S.style.texture,v=>S.style.texture=v,true)));
+ st.appendChild(field(t("aspect"),chips(ASPS,()=>S.style.aspect,v=>S.style.aspect=v)));
+ const s=sect(t("s3bh"),t("s3blead"));
+ s.appendChild(field(t("asset"),chips(ASSET_TYPES,()=>S.sheetAsset,v=>{S.sheetAsset=v;S.sheetIdx=0;S.sheetKind=SHEET_KINDS[v][0].v;})));
+ const nm=(x,i)=>({v:i,label:L(x||`#${i+1}`,x||`#${i+1}`,x||`#${i+1}`)});
+ if(S.sheetAsset==="char"){if(S.sheetIdx>=S.chars.length)S.sheetIdx=0;if(S.chars.length)s.appendChild(field(t("which"),chips(S.chars.map((c,i)=>nm(c.name,i)),()=>S.sheetIdx,v=>S.sheetIdx=v)));else s.appendChild(emptyGo(t("needChar"),1));}
+ if(S.sheetAsset==="loc"&&!S.locs.length)s.appendChild(emptyGo(t("needLoc"),1));
+ s.appendChild(field(t("sheetKind"),chips(SHEET_KINDS[S.sheetAsset],()=>S.sheetKind,v=>S.sheetKind=v)));
+ if(S.sheetAsset==="loc"&&S.sheetKind==="wide"&&S.locs.length){if(S.sheetIdx>=S.locs.length)S.sheetIdx=0;s.appendChild(field(t("which"),chips(S.locs.map((l,i)=>nm(l.desc,i)),()=>S.sheetIdx,v=>S.sheetIdx=v)));}
+ return[st,s];
+}
+
+/* ============ Step 4 · Scenes ============ */
+function sceneRows(){
+ const w=el('<div class="scenes"></div>');
+ S.scenes.forEach((sc,i)=>{const loc=S.locs.find(l=>l.id===sc.loc);const r=el(`<button type="button" class="srow"><b>${sc.n}</b><span></span><em>${parseInt(sc.secs)||6}s</em></button>`);
+  r.querySelector("span").textContent=sc.action||(loc&&loc.desc)||"—";r.setAttribute("aria-pressed",S.curScene===i);r.onclick=()=>{S.curScene=i;render();};w.appendChild(r);});
+ return w;
+}
+function addSceneBtn(){const b=el(`<button type="button" class="btn ghost sm">+ ${t("addScene")}</button>`);b.onclick=()=>{S.scenes.push(newScene());S.curScene=S.scenes.length-1;render();};return b;}
+function noScenesBox(){const e=el(`<div class="empty"><p style="margin:0 0 10px">${t("noScenes")} ${t("noScenesHint")}</p></div>`);const row=el('<div class="row" style="justify-content:center"></div>');const g=el(`<button type="button" class="btn ghost sm">${t("goStep")} 1 →</button>`);g.onclick=()=>go(0);row.append(g,addSceneBtn());e.appendChild(row);return e;}
+function step4(){
+ const s=sect(t("s4h"),t("s4lead"));
+ if(!S.scenes.length){s.appendChild(noScenesBox());return[s];}
+ if(S.curScene>=S.scenes.length)S.curScene=0;
+ s.appendChild(field(t("sceneList"),sceneRows()));s.appendChild(addSceneBtn());
+ const i=S.curScene,sc=S.scenes[i];
+ const w=sect(`Scene ${sc.n} <span class="count">${parseInt(sc.secs)||6}s</span>`);
+ w.appendChild(field(t("sceneDesc"),txt(()=>sc.action,v=>sc.action=v,"",true)));
+ const g=el('<div class="grid2"></div>');
+ g.appendChild(field(t("who"),chips(S.chars.map(c=>({v:c.id,label:L(c.name||"?",c.name||"?",c.name||"?")})),()=>sc.who,v=>sc.who=v,true)));
+ g.appendChild(field(t("where"),sel([{v:"",label:L("—","—","—")},...S.locs.map(l=>({v:l.id,label:L(l.desc,l.desc,l.desc)}))],()=>sc.loc||"",v=>sc.loc=v?+v:null)));
+ w.appendChild(g);
+ w.appendChild(field(t("shot"),chips(SHOTS,()=>sc.shot,v=>sc.shot=v)));
+ w.appendChild(field(t("cam"),chips(CAMS,()=>sc.cam,v=>sc.cam=v)));
+ const HS=[...HMI_STATES,...(S.hmiStates||[]).filter(h=>!HMI_STATES.some(x=>x.v===h)).map(h=>({v:h,label:L(h,h,h)}))];
+ w.appendChild(field(t("hmiState"),chips(HS,()=>sc.hmi,v=>sc.hmi=v)));
+ w.appendChild(field(t("hmiCustom"),txt(()=>HS.some(h=>h.v===sc.hmi)?"":sc.hmi,v=>sc.hmi=v.trim()||"none",t("hmiCustomPh"))));
+ const g2=el('<div class="grid2"></div>');g2.appendChild(field(t("emotion"),chips(EMOS,()=>sc.emotion,v=>sc.emotion=v)));
+ const sf=field(t("secs"),el(`<input type="number" min="2" max="15" value="${parseInt(sc.secs)||6}">`));const si=sf.querySelector("input");si.oninput=e=>{sc.secs=+e.target.value||6;renderOut();};si.onchange=()=>render();g2.appendChild(sf);w.appendChild(g2);
+ const g3=el('<div class="grid2"></div>');g3.appendChild(field(t("copyLine"),txt(()=>sc.copy,v=>sc.copy=v,"—")));
+ g3.appendChild(field(t("showCar"),chips([{v:true,label:I.shown},{v:false,label:I.hiddenL}],()=>sc.showCar!==false,v=>sc.showCar=v)));w.appendChild(g3);
+ const row=el('<div class="row" style="margin-top:12px"></div>');
+ const up=el(`<button type="button" class="btn ghost sm" ${i===0?"disabled":""}>↑ ${t("up")}</button>`);up.onclick=()=>{[S.scenes[i-1],S.scenes[i]]=[S.scenes[i],S.scenes[i-1]];renumber();S.curScene=i-1;render();};
+ const dn=el(`<button type="button" class="btn ghost sm" ${i===S.scenes.length-1?"disabled":""}>↓ ${t("down")}</button>`);dn.onclick=()=>{[S.scenes[i+1],S.scenes[i]]=[S.scenes[i],S.scenes[i+1]];renumber();S.curScene=i+1;render();};
+ const d=el(`<button type="button" class="btn ghost sm" style="margin-left:auto">${t("del")}</button>`);d.onclick=()=>{if(!confirm(t("confirmDelScene")))return;S.scenes.splice(i,1);renumber();S.curScene=Math.max(0,Math.min(i,S.scenes.length-1));render();};
+ row.append(up,dn,d);w.appendChild(row);
+ return[s,w];
+}
+
+/* ============ Step 5 · Video ============ */
+function step5(){
+ const s=sect(t("s5h"),t("s5lead"));
+ if(!S.scenes.length){s.appendChild(noScenesBox());return[s];}
+ if(S.curScene>=S.scenes.length)S.curScene=0;
+ s.appendChild(field(t("mode6"),chips([{v:"one",label:I.perScene},{v:"all",label:I.allScenes}],()=>S.mode6,v=>S.mode6=v)));
+ s.appendChild(field(`${t("sceneList")} <span class="count">${fmt(t("totalDur"),{t:totalSecs(),d:S.dur})}</span>`,sceneRows()));
+ const sc=S.scenes[S.curScene];
+ const w=sect(`Scene ${sc.n} <span class="count">${parseInt(sc.secs)||6}s</span>`);
+ w.appendChild(field(t("motion"),chips(MOTIONS,()=>sc.motion||"natural",v=>sc.motion=v)));
+ w.appendChild(field(t("trans"),chips(TRANS,()=>sc.trans||"cut",v=>sc.trans=v)));
+ return[s,w];
+}
+
+/* ============ Step 6 · Review ============ */
+function step6(){
+ const s=sect(t("s6h"),t("s6lead"));
+ const fix=[2,1,1,0,0,3,0,4];const c=t("crit");
+ const box=el('<div class="scores"></div>');
+ c.forEach((name,i)=>{const w=el(`<div class="field"><div class="score"><span>${name}</span><b>${S.scores[i]}</b></div><input type="range" min="1" max="5" value="${S.scores[i]}"><div class="bar"><i style="width:${S.scores[i]*20}%"></i></div></div>`);
+  w.querySelector("input").oninput=e=>{S.scores[i]=+e.target.value;w.querySelector("b").textContent=S.scores[i];w.querySelector("i").style.width=S.scores[i]*20+"%";summary();dirty();};box.appendChild(w);});
+ s.appendChild(box);
+ s.appendChild(el(`<h3 id="fixH">${t("fixH")}</h3>`));const sum=el('<div id="sum"></div>');s.appendChild(sum);
+ function summary(){const tot=(S.scores.reduce((a,b)=>a+b,0)/S.scores.length).toFixed(1);const low=S.scores.map((v,i)=>[v,i]).filter(([v])=>v<3);
+  sum.innerHTML=`<p class="total">${tot} / 5 <span class="note" style="display:inline">${t("total")}</span></p>`+(low.length?low.map(([v,i])=>`<p class="flag">▲ ${c[i]} · ${t("goto")} <button type="button" class="linkbtn" data-go="${fix[i]}">${t("stepN")} ${fix[i]+1} · ${t("steps")[fix[i]]}</button></p>`).join(""):`<p class="good">✓ ${t("allGood")}</p>`);
+  sum.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(+b.dataset.go));}
+ summary();
+ s.appendChild(field(t("notes"),txt(()=>S.evalNotes,v=>S.evalNotes=v,t("notesPh"),true)));
+ return[s];
+}
+
+/* ============ Step guide (order of form vs AI) ============ */
+/* at: index(es) into the sections STEP_FN returns, "out" for the prompt panel, or "#id". ai:true = this part happens in the AI tool */
+const STEP_FLOW=[
+ {note:L("No AI? Skip this step and add scenes by hand in step 4.","AIを使わない場合はこのステップを飛ばし、ステップ4でシーンを直接追加できます。","AI 없이 하려면 이 단계를 건너뛰고 4단계에서 씬을 직접 추가하세요."),steps:[
+  {at:0,l:L("Write the brief","ブリーフを書く","브리프 작성")},
+  {at:"out",ai:true,l:L("Copy the prompt and send it to the story AI","プロンプトをコピーしてストーリーAIへ","프롬프트를 복사해 스토리 AI에 보내기")},
+  {at:1,l:L("Paste the reply and read in the scenes","返答を貼り付けてシーンを読み込む","답변을 붙여넣고 씬 읽어오기")}]},
+ {note:L("No AI? Skip 1 and 2 and fill in 3 by hand.","AIを使わない場合は1・2を飛ばし、3を直接入力します。","AI 없이 하려면 1·2를 건너뛰고 3을 직접 채우세요."),steps:[
+  {at:"out",ai:true,l:L("Copy the prompt and send it to the AI","プロンプトをコピーしてAIへ","프롬프트를 복사해 AI에 보내기")},
+  {at:0,l:L("Paste the reply and register assets","返答を貼り付けてアセット登録","답변을 붙여넣고 아셋 등록")},
+  {at:[1,2,3,4,5],l:L("Check and adjust each asset","各アセットを確認・調整","인물·차량·장소 등 확인·수정")}]},
+ {note:L("Repeat 2 and 3 for every sheet you need.","必要なシートごとに2・3を繰り返します。","필요한 시트마다 2 → 3을 반복하세요."),steps:[
+  {at:0,l:L("Choose the overall look","全体のルックを選ぶ","전체 룩 고르기")},
+  {at:1,l:L("Choose the sheet to make","作るシートを選ぶ","만들 시트 고르기")},
+  {at:"out",ai:true,l:L("Copy the prompt and send it to the image AI","プロンプトをコピーして画像AIへ","프롬프트를 복사해 이미지 AI에 보내기")}]},
+ {note:L("Repeat for every scene.","シーンごとに繰り返します。","씬마다 1 → 3을 반복하세요."),steps:[
+  {at:0,l:L("Pick a scene","シーンを選ぶ","씬 선택")},
+  {at:1,l:L("Refine the scene","シーンの内容を整える","씬 내용 다듬기")},
+  {at:"out",ai:true,l:L("Copy the prompt and send it to the image AI","プロンプトをコピーして画像AIへ","프롬프트를 복사해 이미지 AI에 보내기")}]},
+ {note:L("Repeat for every scene, or switch to all scenes at once in 1.","シーンごとに繰り返すか、1で全シーン出力に切り替えます。","씬마다 반복하거나, 1에서 전체 출력으로 바꿔 한 번에 보내세요."),steps:[
+  {at:0,l:L("Choose output mode and scene","出力方法とシーンを選ぶ","출력 방식과 씬 선택")},
+  {at:1,l:L("Set motion and transition","動きとトランジションを決める","움직임·전환 정하기")},
+  {at:"out",ai:true,l:L("Upload the keyframe and send the prompt to the video AI","キーフレームとプロンプトを動画AIへ","키프레임과 프롬프트를 비디오 AI에 보내기")}]},
+ {note:L("You can also score by eye and skip 1.","1を飛ばして自分の目で採点しても構いません。","1을 건너뛰고 직접 보고 채점해도 됩니다."),steps:[
+  {at:"out",ai:true,l:L("Send the prompt and frames to a vision AI","プロンプトとフレームをビジョンAIへ","프롬프트와 프레임을 비전 AI에 보내기")},
+  {at:0,l:L("Enter the scores","点数を入力","점수 입력")},
+  {at:"#fixH",l:L("Go back and fix weak items","低い項目を直しに戻る","낮은 항목 고치러 가기")}]}
+];
+function renderGuide(secs){
+ const g=$("guide"),f=STEP_FLOW[S.step];g.innerHTML=`<p class="ghead"><em>${LANG==="ko"?`${S.step+1}단계`:`${t("stepN")} ${S.step+1}`} · ${t("steps")[S.step]}</em><strong>${t("guideH")}</strong></p>`;const ol=el("<ol></ol>");
+ document.querySelectorAll("#outSec .num").forEach(n=>n.remove());$("outSec").classList.remove("kx","k1","k2","k3");
+ f.steps.forEach((x,k)=>{
+  const tg=(x.at==="out"?[$("outSec")]:typeof x.at==="string"?[document.querySelector(x.at)]:[].concat(x.at).map(i=>secs[i])).filter(Boolean);
+  tg.forEach(n=>{const h=n.matches("h2,h3")?n:n.querySelector("h2");if(h)h.prepend(el(`<b class="num k${k+1}">${k+1}</b>`));if(n.matches("section"))n.classList.add("kx","k"+(k+1));});
+  const li=el(`<li><button type="button" class="gstep k${k+1}${x.ai?" ai":""}"><b class="num">${k+1}</b><span>${x.l[LANG]}</span><em>${t(x.ai?"tagAI":"tagForm")}</em></button></li>`);
+  const b=li.firstElementChild;if(!tg.length)b.disabled=true;
+  b.onclick=()=>{const n=tg[0];if(!n)return;const box=n.closest("section")||n;if(box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"nearest"});box.classList.remove("flash");void box.offsetWidth;box.classList.add("flash");};
+  ol.appendChild(li);});
+ g.appendChild(ol);g.appendChild(el(`<p class="gnote">${f.note[LANG]}</p>`));
+}
+
+/* ============ Render ============ */
+const STEP_FN=[step1,step2,step3,step4,step5,step6];
+/* Steps whose AI part comes first or in the middle are stacked top-to-bottom: the prompt panel is inserted before this section index. Others keep form left / prompt right. */
+const STACK_AT={0:1,1:0,5:0};
+const OUT_FN=[p_story,p_assets,p_sheet,p_scene,p_video,p_eval];
+function stepMeta(i){const n=S.scenes.length;if(i===0)return n?fmt(t("scenesU"),{n}):"";if(i===1)return S.chars.length?fmt(t("charsU"),{n:S.chars.length}):"";if(i===4)return n?`${totalSecs()}s`:"";return "";}
+function render(){document.documentElement.lang=LANG;$("lang").value=LANG;if(VIEW==="home")renderHome();else renderWork();}
+function renderWork(){
+ VIEW="work";const p=current();
+ ["homeBtn","pname","exportP","steps","guide","work"].forEach(id=>$(id).classList.remove("hidden"));$("title").classList.add("hidden");$("home").classList.add("hidden");
+ $("homeBtn").textContent="← "+t("home");$("exportP").textContent=t("exp");$("pname").placeholder=t("untitled");if(document.activeElement!==$("pname"))$("pname").value=p?(p.name||""):"";
+ $("copy").textContent=t("copy");$("copyNeg").textContent=t("copyNeg");$("negLabel").textContent=t("neg");$("moreH").textContent=t("moreH");
+ const st=$("steps");st.innerHTML="";
+ t("steps").forEach((n,i)=>{const m=stepMeta(i);const b=el(`<button type="button" class="step"><b>${i+1}</b>${n}${m?`<small>${m}</small>`:""}</button>`);if(S.step===i)b.setAttribute("aria-current","step");b.onclick=()=>go(i);st.appendChild(b);});
+ const c=$("content"),out=$("outSec");$("outCol").appendChild(out);c.innerHTML="";const secs=STEP_FN[S.step]();secs.forEach(n=>c.appendChild(n));
+ const at=STACK_AT[S.step];$("work").classList.toggle("stack",at!=null);if(at!=null)c.insertBefore(out,secs[at]||null);
+ renderGuide(secs);
+ const nav=el('<div class="row" style="margin-bottom:16px"></div>');
+ if(S.step>0){const b=el(`<button type="button" class="btn ghost">← ${t("prev")}</button>`);b.onclick=()=>go(S.step-1);nav.appendChild(b);}
+ if(S.step<5){const b=el(`<button type="button" class="btn">${t("next")} →</button>`);b.onclick=()=>go(S.step+1);nav.appendChild(b);}
+ c.appendChild(nav);
+ renderTool();renderOut();
+}
+function renderTool(){
+ const s=S.step;const tool=$("tool");tool.innerHTML="";const nd=o=>`${o.name} — ${lb(o.desc)}`;
+ if(s<=1||s===5){const key=s===5?"evalAI":"llm";tool.appendChild(field(t("sendTo"),sel(LLMS,()=>S[key],v=>S[key]=v,nd)));if(s!==1)tool.appendChild(field(t("ansLang"),chips(ANS_LANG,()=>S.ansLang,v=>S.ansLang=v)));}
+ else if(s<=3){tool.appendChild(field(t("sendTo"),sel(Object.keys(IMG_AIS).map(k=>({v:k,...IMG_AIS[k]})),()=>S.imgAI,v=>S.imgAI=v,nd)));
+  const g=el('<div class="grid2"></div>');g.appendChild(field(t("refMode"),chips([{v:false,label:I.noRef},{v:true,label:I.withRef}],()=>S.ref,v=>S.ref=v)));
+  if(S.imgAI==="midjourney")g.appendChild(field(t("seed"),txt(()=>S.seed,v=>S.seed=v,"1234")));tool.appendChild(g);}
+ else{tool.appendChild(field(t("sendTo"),sel(Object.keys(VID_AIS).map(k=>({v:k,...VID_AIS[k]})),()=>S.vidAI,v=>S.vidAI=v,nd)));if(S.vidAI==="comfy")tool.appendChild(field(t("seed"),txt(()=>S.seed,v=>S.seed=v,"1234")));}
+}
+function renderOut(){
+ const s=S.step;$("outTitle").textContent=t("outT")[s];
+ const p=OUT_FN[s]()||"";$("prompt").textContent=p;$("count").textContent=p?fmt(t("chars_"),{n:p.length}):"";
+ const isImg=s===2||s===3;const ai=isImg?IMG_AIS[S.imgAI]:null;const vai=s===4?VID_AIS[S.vidAI]:null;
+ const showNeg=!!((ai&&ai.neg)||(vai&&vai.neg&&vai.syntax!=="comfy"));
+ $("negWrap").classList.toggle("hidden",!showNeg);$("copyNeg").classList.toggle("hidden",!showNeg);
+ $("neg").textContent=vai?NEG_VID:(S.imgAI==="midjourney"?"--no "+NEG_IMG:NEG_IMG);
+ const how=s<=1?t("howLLM"):isImg?t("howImg"):s===4?t("howVid"):t("howEval");
+ $("howto").innerHTML=`<ol>${how.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+ let tips=[];
+ if(s<=1||s===5){const l=LLMS.find(x=>x.v===(s===5?S.evalAI:S.llm))||LLMS[0];tips=[...lb(l.tips)];if(l.v==="gemma")tips.unshift(t("ollamaTip"));}
+ if(ai)tips=lb(ai.tips);if(vai)tips=lb(vai.tips);
+ $("tips").innerHTML=tips.length?`<b>${t("tipsH")}</b><ul>${tips.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";
+ dirty();
+}
+
+/* ============ Events & boot ============ */
+$("copy").onclick=()=>copy($("prompt").textContent);$("copyNeg").onclick=()=>copy($("neg").textContent);
+$("homeBtn").onclick=()=>{saveNow();renderHome();};
+$("pname").oninput=e=>{const p=current();if(p){p.name=e.target.value;dirty();}};
+$("exportP").onclick=exportProject;
+$("lang").onchange=e=>{LANG=e.target.value;try{localStorage.setItem("uxfs-lang",LANG);}catch{}render();};
+window.addEventListener("beforeunload",()=>{if(saveT)saveNow();});
+try{const l=localStorage.getItem("uxfs-lang");if(l&&I.steps[0][l])LANG=l;}catch{}
+/* Slider fill: keep --f (0..1) in sync so CSS can paint the filled part of the track */
+function fillRange(r){const a=+r.min||0,b=r.max===""?100:+r.max;r.style.setProperty("--f",b>a?(r.value-a)/(b-a):0);}
+document.addEventListener("input",e=>{if(e.target&&e.target.type==="range")fillRange(e.target);});
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches('input[type="range"]'))fillRange(n);n.querySelectorAll('input[type="range"]').forEach(fillRange);}))).observe(document.body,{childList:true,subtree:true});
+loadProjects();
+render();
+</script>
+</body>
+</html>

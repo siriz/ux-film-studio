@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256" role="img" aria-label="UX Film Studio">
+  <defs>
+    <linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4E93FF"/><stop offset=".55" stop-color="#2459E6"/><stop offset="1" stop-color="#6A4DF0"/></linearGradient>
+    <radialGradient id="lgH" cx=".28" cy=".12" r=".9"><stop offset="0" stop-color="#FFF" stop-opacity=".5"/><stop offset=".55" stop-color="#FFF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="lgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF"/><stop offset="1" stop-color="#CFE0FF"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#lgB)"/>
+  <rect width="64" height="64" rx="18" fill="url(#lgH)"/>
+  <path d="M48.3 21.5A19 19 0 1 0 51 32" fill="none" stroke="#FFF" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="51" cy="32" r="3.2" fill="#FFF"/>
+  <path d="M27 22.5v19a1.6 1.6 0 0 0 2.4 1.4l16-9.5a1.6 1.6 0 0 0 0-2.8l-16-9.5A1.6 1.6 0 0 0 27 22.5z" fill="url(#lgP)"/>
+</svg>
