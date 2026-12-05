@@ -4,6 +4,8 @@
 
 **English** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+**[▶ Open the app](https://siriz.github.io/ux-film-studio/)** — runs in your browser, nothing to install.
+
 A prompt builder for making roughly one-minute **automotive UX concept films** with AI.
 It walks you through six steps, from story to finished film, and writes a prompt tuned to the generation AI you use at each step.
 
