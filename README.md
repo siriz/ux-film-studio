@@ -1,20 +1,22 @@
-<p align="center"><img src="docs/logo.svg" width="72" alt="UX Film Studio 로고"></p>
+<p align="center"><img src="docs/logo.svg" width="72" alt="UX Film Studio logo"></p>
 
 # UX Film Studio
 
-AI로 1분 내외의 **자동차 UX 컨셉 무비**를 만들 때 쓰는 프롬프트 빌더입니다.
-스토리부터 완성 영상까지 6단계를 따라가며, 단계마다 쓰는 생성 AI에 맞는 프롬프트를 만들어 줍니다.
+**English** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-![홈 화면: 작동 방식](docs/screenshots/home.png)
+A prompt builder for making roughly one-minute **automotive UX concept films** with AI.
+It walks you through six steps, from story to finished film, and writes a prompt tuned to the generation AI you use at each step.
 
-- **API 키가 필요 없습니다.** 이 툴은 프롬프트만 만들고 어떤 AI 서비스도 직접 호출하지 않습니다. 프롬프트를 복사해 쓰던 AI 툴에 붙여넣는 방식이라, 키를 입력하는 곳도 유출될 키도 없습니다
-- **설치가 필요 없습니다.** `index.html` 한 파일로 동작합니다 (외부 로드는 Google Fonts뿐이며, 없으면 시스템 폰트로 대체)
-- **한국어 · 日本語 · English** UI. 프롬프트 본문은 생성 AI 호환을 위해 항상 영어입니다
-- 프로젝트는 브라우저에 **자동 저장**되고, JSON 파일로 내보내고 가져올 수 있습니다
+![Home screen: how it works](docs/screenshots/en/home.png)
 
-## 실행
+- **No API key needed.** The tool only builds prompts and never calls an AI service itself. You copy a prompt and paste it into the AI tool you already use, so there is no key to enter and nothing to leak
+- **Nothing to install.** It runs from a single `index.html` (the only external load is Google Fonts, with a system-font fallback)
+- UI in **English, 日本語 and 한국어**. Prompt text is always English, for compatibility with generation AIs
+- Projects are **saved automatically** in the browser and can be exported and imported as JSON
 
-저장소를 내려받아 `index.html`을 브라우저로 열면 됩니다.
+## Run it
+
+Download the repository and open `index.html` in a browser.
 
 ```bash
 git clone https://github.com/siriz/ux-film-studio.git
@@ -23,71 +25,71 @@ cd ux-film-studio
 start index.html         # Windows
 open index.html          # macOS
 
-# 또는 로컬 서버로 (Node.js 필요)
+# or with a local server (requires Node.js)
 npm start
 ```
 
-## 작동 방식
+## How it works
 
-UX Film Studio가 프롬프트를 만들고, 그것을 복사해 쓰던 AI 툴에 붙여넣고, 결과를 가져와 다음 단계로 넘어갑니다.
+UX Film Studio builds the prompt, you copy it into your own AI tool, then bring the result back for the next step.
 
-| 단계 | 쓰는 AI | 만들어지는 것 |
+| Step | AI you use | What gets made |
 |---|---|---|
-| 1 스토리 | 스토리 AI | 씬 리스트 |
-| 2 아셋 | 스토리 AI | 인물·차량·장소 등 아셋 목록 |
-| 3 시트 | 이미지 AI | 레퍼런스 시트 |
-| 4 씬 | 이미지 AI | 씬별 키프레임 |
-| 5 비디오 | 비디오 AI | 씬별 클립 → 이어붙여 완성 영상 |
-| 6 평가 | 비전 AI | 점수와 고칠 곳 |
+| 1 Story | Story AI | Scene list |
+| 2 Assets | Story AI | Asset list: characters, vehicle, locations |
+| 3 Sheets | Image AI | Reference sheets |
+| 4 Scenes | Image AI | One keyframe per scene |
+| 5 Video | Video AI | One clip per scene, joined into the finished film |
+| 6 Review | Vision AI | Scores and what to fix |
 
-처음이라면 홈에서 **예시로 시작**을 누르세요. 스토리, 인물 2명, 차량, 장소 4곳, 씬 8개가 채워진 프로젝트가 열려 전체 흐름을 볼 수 있습니다.
+New here? Press **Start from the sample** on the home screen. It opens a project pre-filled with a story, two characters, a vehicle, four locations and eight scenes, so you can see the whole flow.
 
-## 화면
+## The screens
 
-각 단계 위쪽의 **이 단계 진행 순서**가 무엇을 먼저 할지 ① → ② → ③으로 알려주고, 같은 번호와 색이 해당 패널에 붙습니다.
-AI에 보내는 일에는 `✦ AI에 보내기` 태그가 붙습니다.
+**Order for this step**, at the top of every step, shows what to do first as ① → ② → ③, and the matching panel carries the same number and colour.
+Anything you send to an AI is tagged `✦ Send to AI`.
 
-![4단계 씬: 왼쪽에서 고르고 오른쪽에서 프롬프트 확인](docs/screenshots/step-scenes.png)
+![Step 4 Scenes: choose on the left, check the prompt on the right](docs/screenshots/en/step-scenes.png)
 
-3 시트 · 4 씬 · 5 비디오는 옵션을 바꿔가며 프롬프트를 계속 확인하는 단계라 입력과 프롬프트를 좌우로 나란히 둡니다.
+In 3 Sheets, 4 Scenes and 5 Video you keep changing options and checking the prompt, so the form and the prompt sit side by side.
 
-![2단계 아셋: 진행 순서대로 위에서 아래로](docs/screenshots/step-assets.png)
+![Step 2 Assets: panels stacked in the order you work](docs/screenshots/en/step-assets.png)
 
-1 스토리 · 2 아셋 · 6 평가는 AI에 보내는 일이 처음이나 중간에 있어서, 패널을 진행 순서대로 위에서 아래로 쌓습니다.
+In 1 Story, 2 Assets and 6 Review the AI part comes first or in the middle, so the panels are stacked top to bottom in working order.
 
-### 단계별 입력
+### What you enter in each step
 
-| 단계 | 입력하는 것 | 붙여넣는 AI 답변 |
+| Step | What you enter | AI reply to paste |
 |---|---|---|
-| 1 스토리 | 초안, 영상 타입, 길이, 대상, UX 메시지 | 씬 리스트 → **씬 읽어오기** |
-| 2 아셋 | 인물(자동/직접), 차량, 장소, HMI 화면, 소품 | 아셋 목록 → **아셋 등록** |
-| 3 시트 | 전체 룩(무드·조명·팔레트·렌즈·비율), 아셋 종류, 시트 구성 | — |
-| 4 씬 | 씬별 내용·인물·장소·샷·카메라·HMI·감정·초·카피 | — |
-| 5 비디오 | 씬 하나 또는 전체, 씬별 움직임·전환 | — |
-| 6 평가 | 8개 기준 1~5점, 다음 라운드 메모 | — |
+| 1 Story | Draft, film type, length, audience, UX message | Scene list → **Read scenes** |
+| 2 Assets | Characters (auto or custom), vehicle, locations, HMI screens, props | Asset list → **Register assets** |
+| 3 Sheets | Overall look (mood, lighting, palette, lens, aspect ratio), asset type, sheet layout | — |
+| 4 Scenes | Per scene: action, characters, location, shot, camera, HMI, emotion, seconds, copy | — |
+| 5 Video | One scene or all scenes; motion and transition per scene | — |
+| 6 Review | Eight criteria scored 1–5, notes for the next round | — |
 
-- 1·2단계는 AI 없이도 진행할 수 있습니다. 씬은 4단계에서, 아셋은 2단계에서 직접 채우면 됩니다
-- 6단계에서 3점 미만인 항목에는 고칠 수 있는 단계로 가는 링크가 붙습니다
-- 삭제와 덮어쓰기는 확인창을 거칩니다
+- Steps 1 and 2 also work without an AI: add scenes by hand in step 4 and fill in assets in step 2
+- In step 6, anything scored under 3 links to the step that can fix it
+- Deleting and overwriting always ask for confirmation
 
-## 지원하는 생성 AI
+## Supported generation AIs
 
-| 종류 | 툴 |
+| Kind | Tools |
 |---|---|
-| 스토리·평가 | Ollama Gemma 4 12B, Copilot, ChatGPT, Claude, Gemini |
-| 이미지 | Vizcom, Copilot Designer, ChatGPT(GPT Image), Flux Kontext, Adobe Firefly, Nano Banana(Gemini), Midjourney, Ideogram, Stable Diffusion |
-| 비디오 | Vizcom Video, Copilot, Adobe Firefly Video, ComfyUI(Qwen), Google Veo 3, Kling |
+| Story and review | Ollama Gemma 4 12B, Copilot, ChatGPT, Claude, Gemini |
+| Image | Vizcom, Copilot Designer, ChatGPT (GPT Image), Flux Kontext, Adobe Firefly, Nano Banana (Gemini), Midjourney, Ideogram, Stable Diffusion |
+| Video | Vizcom Video, Copilot, Adobe Firefly Video, ComfyUI (Qwen), Google Veo 3, Kling |
 
-툴마다 프롬프트 문법(자연어 / 짧은 문장 / 태그), 네거티브 프롬프트, 시드 처리가 다르게 나옵니다.
-툴을 추가하거나 고치려면 `index.html`의 `IMG_AIS` / `VID_AIS` / `LLMS` 객체만 편집하면 됩니다.
+Each tool gets its own prompt syntax (natural language, short sentences or tags), negative prompt and seed handling.
+To add or change a tool, edit the `IMG_AIS`, `VID_AIS` and `LLMS` objects in `index.html`.
 
-## AI 답변 형식
+## AI reply formats
 
-1·2단계는 AI의 답변을 붙여넣으면 자동으로 읽어들입니다. 프롬프트가 아래 형식으로 답하도록 요청하므로 보통은 신경 쓸 필요가 없고,
-직접 써서 붙여넣을 때만 참고하세요.
+In steps 1 and 2 you paste the AI's reply and it is read in automatically. The prompt already asks the AI to answer in the formats below,
+so you only need them if you write a reply by hand.
 
 <details>
-<summary>1단계 · 씬 리스트</summary>
+<summary>Step 1 · Scene list</summary>
 
 ```
 Scene 1
@@ -100,13 +102,13 @@ Emotion: ...
 Copy: ... | —
 ```
 
-헤더는 `Scene N` / `씬 N` / `シーン N` / `장면 N`을 모두 인식하고, 필드명도 한·일·영을 받습니다.
-읽어온 씬은 1부터 다시 번호가 매겨집니다.
+The header may be `Scene N`, `씬 N`, `シーン N` or `장면 N`, and field names are accepted in English, Japanese and Korean.
+Scenes are renumbered from 1 when read in.
 
 </details>
 
 <details>
-<summary>2단계 · 아셋 목록</summary>
+<summary>Step 2 · Asset list</summary>
 
 ```
 CHARACTER: name | role | age | gender | background | hair | outfit | build | extra
@@ -116,30 +118,30 @@ HMI: screen state
 PROP: item
 ```
 
-목록형 필드는 가장 가까운 선택지로 맞춥니다. 맞는 것이 없으면 기본값을 유지하고, 형식이 어긋난 줄은 무시합니다.
-같은 이름의 인물·장소는 새로 만들지 않고 갱신합니다.
+List-type fields are matched to the closest option. If nothing matches the default is kept, and malformed lines are ignored.
+A character or location with an existing name is updated, not duplicated.
 
 </details>
 
-## 개발
+## Development
 
-테스트는 jsdom으로 홈 화면부터 6단계, 자동 저장, 복제·삭제·가져오기, 새로고침 복원,
-구버전 데이터 마이그레이션까지 실제로 클릭하며 86개 항목을 검증합니다.
+The tests use jsdom to click through the app for real: the home screen, all six steps, autosave, duplicate, delete, import,
+restore after reload and migration of old data. 86 checks in total.
 
 ```bash
 npm install
 npm test
 ```
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 코드 구조, 상태, 파서, 프롬프트 빌더
-- [docs/design.md](docs/design.md) — UI 스타일 기준(색 토큰, 컴포넌트, 로고)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): code structure, state, parsers, prompt builders (Korean)
+- [docs/design.md](docs/design.md): UI style guide with colour tokens, components and logo (Korean)
 
-## 알려진 제한
+## Known limitations
 
-- 저장은 브라우저 단위입니다. 다른 PC나 브라우저로 옮기려면 JSON 내보내기·가져오기를 쓰세요
-- 프롬프트는 영어로만 나옵니다. 스토리·평가 AI의 답변 언어만 고를 수 있습니다
-- Copilot 비디오 생성은 플랜에 따라 안 될 수 있습니다 (툴 팁에 대안 표기)
-- 다크 테마 전용입니다
+- Projects are stored per browser. To move to another PC or browser, export and import the JSON
+- Prompts are English only. You can choose the answer language of the story and review AI
+- Copilot video generation may be unavailable depending on your plan (the tool tips name alternatives)
+- Dark theme only
 
 ---
 
